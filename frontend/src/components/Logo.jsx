@@ -21,22 +21,18 @@ export const LogoEmblem = ({ className = 'w-10 h-10' }) => (
       </linearGradient>
     </defs>
 
-    {/* Gold Circle Ring Background */}
     <circle cx="100" cy="100" r="92" stroke="url(#goldLightGrad)" strokeWidth="4" opacity="0.4" />
 
-    {/* Outer Stylized Pyramid/A Frame */}
     <path
       d="M100 25 L160 150 L142 150 L100 58 L58 150 L40 150 Z"
       fill="url(#goldGrad)"
     />
 
-    {/* Inner Intersecting V Chevron */}
     <path
       d="M100 132 L64 58 L78 58 L100 102 L122 58 L136 58 Z"
       fill="url(#goldGrad)"
     />
 
-    {/* Intersecting Slash / X accents */}
     <path
       d="M132 70 L148 102 L116 168 L102 168 L128 114 Z"
       fill="url(#goldLightGrad)"
@@ -89,7 +85,7 @@ export const LogoWordmarkSVG = ({ className = '', size = 'md' }) => {
 };
 
 const Logo = ({ variant = 'full', size = 'md', layout = 'horizontal', className = '' }) => {
-  // Size mappings
+
   const emblemSizes = {
     sm: 'w-7 h-7',
     md: 'w-9 h-9',
@@ -118,15 +114,13 @@ const Logo = ({ variant = 'full', size = 'md', layout = 'horizontal', className 
 
   return (
     <div className={`flex flex-col items-center select-none text-center ${className}`}>
-      {/* Gold Monogram Icon */}
+
       <LogoEmblem className={emblemSizes[size] || 'w-10 h-10'} />
 
-      {/* Main Title Wordmark SVG */}
       <div className="mt-1.5 flex justify-center">
         <LogoWordmarkSVG size={size} />
       </div>
 
-      {/* Subtitle */}
       <div className="flex items-center justify-center gap-2 w-full mt-1">
         <span className="h-[1px] w-5 bg-gradient-to-r from-transparent to-[#C9A84C]/60" />
         <span className="text-[9px] md:text-[10px] font-light tracking-[0.3em] text-[#E8E0CC] uppercase">
@@ -135,7 +129,6 @@ const Logo = ({ variant = 'full', size = 'md', layout = 'horizontal', className 
         <span className="h-[1px] w-5 bg-gradient-to-l from-transparent to-[#C9A84C]/60" />
       </div>
 
-      {/* Tagline */}
       {variant === 'full' && (
         <div className="text-[8px] md:text-[9px] tracking-[0.4em] text-[#E8E0CC]/80 font-light uppercase mt-0.5">
           ELEVATE EVERYDAY

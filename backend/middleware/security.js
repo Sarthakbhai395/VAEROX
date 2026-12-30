@@ -1,9 +1,3 @@
-/**
- * Security Middleware for Akario Mart Backend
- * Protects against NoSQL Injection, Brute-Force Attacks, DoS, and Parameter Tampering.
- */
-
-// 1. NoSQL Injection & Prototype Pollution Sanitization Helper
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const sanitizeValue = (data) => {
@@ -27,7 +21,6 @@ const sanitizeValue = (data) => {
   return data;
 };
 
-// NoSQL Injection Prevention Middleware
 exports.mongoSanitize = (req, res, next) => {
   if (req.body) req.body = sanitizeValue(req.body);
   if (req.query) sanitizeValue(req.query);
@@ -35,10 +28,8 @@ exports.mongoSanitize = (req, res, next) => {
   next();
 };
 
-// 2. In-Memory Rate Limiter Helper (Window-based)
 const rateLimitStore = new Map();
 
-// Periodic cleanup every 10 minutes to prevent memory leaks
 const cleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, record] of rateLimitStore.entries()) {
@@ -51,18 +42,14 @@ if (cleanupTimer && typeof cleanupTimer.unref === 'function') {
   cleanupTimer.unref();
 }
 
-/**
- * Custom Rate Limiter Factory
- * @param {Object} options - { windowMs, max, message }
- */
 exports.rateLimiter = (options = {}) => {
-  const windowMs = options.windowMs || 15 * 60 * 1000; // 15 minutes default
+  const windowMs = options.windowMs || 15 * 60 * 1000;
   const defaultMax = process.env.NODE_ENV === 'development' ? 50000 : 1000;
   const max = options.max || defaultMax;
   const message = options.message || 'Too many requests from this IP, please try again later.';
 
   return (req, res, next) => {
-    // 1. NEVER rate-limit CORS preflight OPTIONS requests
+
     if (req.method === 'OPTIONS') {
       return next();
     }
@@ -70,7 +57,6 @@ exports.rateLimiter = (options = {}) => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown-ip';
     const isLocal = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1' || ip === 'localhost';
 
-    // 2. In local development or on loopback, bypass rate limiting unless explicitly enforced
     if (process.env.ENFORCE_RATE_LIMIT !== 'true' && (process.env.NODE_ENV === 'development' || isLocal)) {
       return next();
     }
@@ -90,7 +76,6 @@ exports.rateLimiter = (options = {}) => {
       record.count += 1;
     }
 
-    // Set standard rate limit response headers
     res.setHeader('X-RateLimit-Limit', max);
     res.setHeader('X-RateLimit-Remaining', Math.max(0, max - record.count));
     res.setHeader('X-RateLimit-Reset', Math.ceil(record.resetTime / 1000));
@@ -107,7 +92,6 @@ exports.rateLimiter = (options = {}) => {
   };
 };
 
-// 3. Security Headers Enforcement
 exports.secureHeaders = (req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');

@@ -3,26 +3,20 @@ const User = require('../models/User');
 const Product = require('../models/Product');
 const { validateCustomMeasurements } = require('../utils/customFitValidation');
 
-// Helper to safely find a valid Product in MongoDB
 const findValidProduct = async (productId) => {
   if (!productId) return null;
 
-  // 1. Check directly by MongoDB _id if valid ObjectId
   if (mongoose.Types.ObjectId.isValid(productId)) {
     const prod = await Product.findById(productId);
     if (prod) return prod;
   }
 
-  // 2. Check by custom 'id' field if stored as string ID
   const prodCustom = await Product.findOne({ id: productId });
   if (prodCustom) return prodCustom;
 
   return null;
 };
 
-// @desc    Get user's cart
-// @route   GET /api/users/cart
-// @access  Private
 exports.getCart = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).populate('cart.product', 'name price discount image category tier');
@@ -43,9 +37,6 @@ exports.getCart = async (req, res, next) => {
   }
 };
 
-// @desc    Add item to cart
-// @route   POST /api/users/cart
-// @access  Private
 exports.addToCart = async (req, res, next) => {
   try {
     const { productId, quantity = 1, selectedSize, selectedSizeType, customMeasurements } = req.body;
@@ -107,15 +98,14 @@ exports.addToCart = async (req, res, next) => {
     if (!Array.isArray(user.cart)) {
       user.cart = [];
     }
-    
-    // Check if product with the same size variant already exists in cart
+
     const existingItemIndex = user.cart.findIndex(
       item =>
         item.product &&
         item.product.toString() === validProductId.toString() &&
         (item.selectedSize || 'L') === sizeToSave
     );
-    
+
     if (existingItemIndex > -1) {
       user.cart[existingItemIndex].quantity += numQuantity;
       user.cart[existingItemIndex].selectedSize = sizeToSave;
@@ -132,10 +122,10 @@ exports.addToCart = async (req, res, next) => {
         ...(measurementsToSave ? { customMeasurements: measurementsToSave } : {})
       });
     }
-    
+
     await user.save();
     await user.populate('cart.product', 'name price discount image category tier');
-    
+
     res.status(200).json({
       success: true,
       data: user.cart
@@ -145,9 +135,6 @@ exports.addToCart = async (req, res, next) => {
   }
 };
 
-// @desc    Update cart item quantity
-// @route   PUT /api/users/cart
-// @access  Private
 exports.updateCart = async (req, res, next) => {
   try {
     const { productId, quantity } = req.body;
@@ -168,7 +155,7 @@ exports.updateCart = async (req, res, next) => {
     if (!Array.isArray(user.cart)) {
       user.cart = [];
     }
-    
+
     const existingItemIndex = user.cart.findIndex(
       item =>
         (item._id && item._id.toString() === String(productId)) ||
@@ -177,7 +164,7 @@ exports.updateCart = async (req, res, next) => {
           (mongoose.Types.ObjectId.isValid(productId) && item.product.toString() === productId.toString())
         ))
     );
-    
+
     if (existingItemIndex > -1) {
       if (numQuantity <= 0) {
         user.cart.splice(existingItemIndex, 1);
@@ -192,10 +179,10 @@ exports.updateCart = async (req, res, next) => {
         return res.status(400).json({ success: false, error: 'Product not found' });
       }
     }
-    
+
     await user.save();
     await user.populate('cart.product', 'name price discount image category tier');
-    
+
     res.status(200).json({
       success: true,
       data: user.cart
@@ -205,9 +192,6 @@ exports.updateCart = async (req, res, next) => {
   }
 };
 
-// @desc    Remove item from cart
-// @route   DELETE /api/users/cart/:productId
-// @access  Private
 exports.removeFromCart = async (req, res, next) => {
   try {
     const productId = req.params.productId;
@@ -215,7 +199,7 @@ exports.removeFromCart = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
-    
+
     if (!Array.isArray(user.cart)) {
       user.cart = [];
     }
@@ -225,10 +209,10 @@ exports.removeFromCart = async (req, res, next) => {
         !(item._id && item._id.toString() === productId) &&
         !(item.product && item.product.toString() === productId)
     );
-    
+
     await user.save();
     await user.populate('cart.product', 'name price discount image category tier');
-    
+
     res.status(200).json({
       success: true,
       data: user.cart
@@ -238,9 +222,6 @@ exports.removeFromCart = async (req, res, next) => {
   }
 };
 
-// @desc    Clear cart
-// @route   DELETE /api/users/cart
-// @access  Private
 exports.clearCart = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id);
@@ -249,7 +230,7 @@ exports.clearCart = async (req, res, next) => {
     }
     user.cart = [];
     await user.save();
-    
+
     res.status(200).json({
       success: true,
       data: []
@@ -259,9 +240,6 @@ exports.clearCart = async (req, res, next) => {
   }
 };
 
-// @desc    Get user's wishlist
-// @route   GET /api/users/wishlist
-// @access  Private
 exports.getWishlist = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).populate('wishlist', 'name price discount image category');
@@ -282,9 +260,6 @@ exports.getWishlist = async (req, res, next) => {
   }
 };
 
-// @desc    Add item to wishlist
-// @route   POST /api/users/wishlist
-// @access  Private
 exports.addToWishlist = async (req, res, next) => {
   try {
     const { productId } = req.body;
@@ -302,12 +277,11 @@ exports.addToWishlist = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
-    
+
     if (!Array.isArray(user.wishlist)) {
       user.wishlist = [];
     }
 
-    // Check if product already in wishlist
     const exists = user.wishlist.some(
       item => item && item.toString() === validProductId.toString()
     );
@@ -316,9 +290,9 @@ exports.addToWishlist = async (req, res, next) => {
       user.wishlist.push(validProductId);
       await user.save();
     }
-    
+
     await user.populate('wishlist', 'name price discount image category');
-    
+
     res.status(200).json({
       success: true,
       data: user.wishlist
@@ -328,9 +302,6 @@ exports.addToWishlist = async (req, res, next) => {
   }
 };
 
-// @desc    Remove item from wishlist
-// @route   DELETE /api/users/wishlist/:productId
-// @access  Private
 exports.removeFromWishlist = async (req, res, next) => {
   try {
     const productId = req.params.productId;
@@ -338,7 +309,7 @@ exports.removeFromWishlist = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
-    
+
     if (!Array.isArray(user.wishlist)) {
       user.wishlist = [];
     }
@@ -346,10 +317,10 @@ exports.removeFromWishlist = async (req, res, next) => {
     user.wishlist = user.wishlist.filter(
       item => item && item.toString() !== productId
     );
-    
+
     await user.save();
     await user.populate('wishlist', 'name price discount image category');
-    
+
     res.status(200).json({
       success: true,
       data: user.wishlist
@@ -359,9 +330,6 @@ exports.removeFromWishlist = async (req, res, next) => {
   }
 };
 
-// @desc    Clear wishlist
-// @route   DELETE /api/users/wishlist
-// @access  Private
 exports.clearWishlist = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id);
@@ -370,7 +338,7 @@ exports.clearWishlist = async (req, res, next) => {
     }
     user.wishlist = [];
     await user.save();
-    
+
     res.status(200).json({
       success: true,
       data: []

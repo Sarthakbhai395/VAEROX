@@ -5,7 +5,6 @@ const seedDatabase = async () => {
     const User = require('../models/User');
     const Product = require('../models/Product');
 
-    // 1. Seed Initial Admin (admin@gmail.com / 123456) only if not present
     let admin = await User.findOne({ email: 'admin@gmail.com' }).select('+password');
     if (!admin) {
       admin = await User.create({
@@ -20,7 +19,6 @@ const seedDatabase = async () => {
       console.log('Predefined admin user already exists in database.');
     }
 
-    // 2. Seed Mock Products if DB is empty
     const productCount = await Product.countDocuments();
     if (productCount === 0) {
       console.log('Seeding mock products...');
@@ -69,11 +67,11 @@ const seedDatabase = async () => {
       await Product.insertMany(mockProducts);
       console.log('Mock products seeded successfully!');
     } else {
-      // 3. Migrate and update existing mock products with high-quality categories and images
+
       console.log('Running automatic database migrations for categories and images...');
       await Product.updateMany(
         { name: 'iPhone 15 Pro' },
-        { 
+        {
           category: 'electronics',
           image: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
           images: ['https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080']
@@ -81,7 +79,7 @@ const seedDatabase = async () => {
       );
       await Product.updateMany(
         { name: 'MacBook Air M3' },
-        { 
+        {
           category: 'electronics',
           image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
           images: ['https://images.unsplash.com/photo-1517336714731-489689fd1ca8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080']
@@ -89,7 +87,7 @@ const seedDatabase = async () => {
       );
       await Product.updateMany(
         { name: 'Leather Jacket' },
-        { 
+        {
           category: 'fashion',
           image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
           images: ['https://images.unsplash.com/photo-1551028719-00167b16eac5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080']
@@ -97,14 +95,13 @@ const seedDatabase = async () => {
       );
       await Product.updateMany(
         { name: 'Air Fryer Max' },
-        { 
+        {
           category: 'home & kitchen',
           image: 'https://images.unsplash.com/photo-1621972750749-0fbb1abb7736?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
           images: ['https://images.unsplash.com/photo-1621972750749-0fbb1abb7736?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080']
         }
       );
 
-      // Migrating general categories if any other records exist
       await Product.updateMany({ category: 'technology' }, { category: 'electronics' });
       await Product.updateMany({ category: 'clothing' }, { category: 'fashion' });
       await Product.updateMany({ category: 'home appliances' }, { category: 'home & kitchen' });
@@ -124,14 +121,12 @@ const connectDB = async () => {
 
   let mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
-  // Set Google/Cloudflare public DNS servers for Node.js SRV resolution on Windows
   try {
     dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
   } catch (e) {
-    // Ignore DNS set errors
+
   }
 
-  // Attempt connecting to the user's configured MONGO_URI (unless USE_MEMORY_DB is explicitly enabled)
   if (process.env.USE_MEMORY_DB !== 'true' && mongoUri && mongoUri !== 'memory' && !(mongoUri.includes('mongodb.net') && !mongoUri.includes('@'))) {
     try {
       console.log('Connecting to MongoDB Atlas...');
@@ -148,13 +143,11 @@ const connectDB = async () => {
     }
   }
 
-  // In production, forbid fallback to MongoMemoryServer
   if (process.env.NODE_ENV === 'production') {
     console.error('FATAL ERROR: MONGO_URI is missing or invalid in production. Ephemeral MongoMemoryServer fallback is forbidden in production.');
     process.exit(1);
   }
 
-  // Fallback to MongoMemoryServer ONLY for local development
   try {
     console.log('Starting MongoMemoryServer for local development fallback...');
     const { MongoMemoryServer } = require('mongodb-memory-server');

@@ -33,7 +33,6 @@ const UserDashboard = () => {
   const [loading, setLoading] = useState(false)
   const [inboxMessages, setInboxMessages] = useState([])
 
-  // Order management state
   const [userOrders, setUserOrders] = useState([])
   const [orderSearchTerm, setOrderSearchTerm] = useState('')
   const [orderFilterStatus, setOrderFilterStatus] = useState('all')
@@ -59,7 +58,7 @@ const UserDashboard = () => {
 
       const uOrders = JSON.parse(localStorage.getItem('vaerox_user_orders') || '[]')
       const aOrders = JSON.parse(localStorage.getItem('vaerox_admin_orders') || '[]')
-      
+
       let combined = [...apiOrders, ...uOrders, ...aOrders]
       const seen = new Set()
       combined = combined.filter(o => {
@@ -163,7 +162,7 @@ const UserDashboard = () => {
       if (token) {
         const response = await userAPI.updateProfile(editData, token)
         if (response.success) {
-          // Update the user in context
+
           login(response.data, token)
           setIsEditing(false)
           addModalNotification('Success', 'Profile updated successfully!', 'success')
@@ -192,7 +191,6 @@ const UserDashboard = () => {
     }
   }
 
-  // Function to get proper image URL
   const getProductImageUrl = (imagePath) => {
     if (!imagePath) {
       return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=100&h=100';
@@ -229,11 +227,11 @@ const UserDashboard = () => {
       case 'orders':
         {
           const filteredOrders = userOrders.filter(order => {
-            const matchesSearch = 
+            const matchesSearch =
               (order.id && order.id.toLowerCase().includes(orderSearchTerm.toLowerCase())) ||
               (order.paymentId && order.paymentId.toLowerCase().includes(orderSearchTerm.toLowerCase())) ||
               (order.items && order.items.some(item => item.name && item.name.toLowerCase().includes(orderSearchTerm.toLowerCase())));
-            
+
             if (orderFilterStatus === 'all') return matchesSearch;
             if (orderFilterStatus === 'processing') return matchesSearch && (order.orderStatus?.toLowerCase() === 'processing' || order.orderStatus?.toLowerCase() === 'placed');
             if (orderFilterStatus === 'shipped') return matchesSearch && order.orderStatus?.toLowerCase() === 'shipped';
@@ -247,7 +245,7 @@ const UserDashboard = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              {/* Top Banner Header */}
+
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-6 border-b border-[#26241E]">
                 <div>
                   <div className="flex items-center gap-2">
@@ -274,9 +272,8 @@ const UserDashboard = () => {
                 </div>
               </div>
 
-              {/* Search and Filters Bar */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6 bg-[#121212] p-3 rounded-xl border border-[#26241E]">
-                {/* Search Input */}
+
                 <div className="relative w-full sm:w-80">
                   <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A39E93]" />
                   <input
@@ -296,7 +293,6 @@ const UserDashboard = () => {
                   )}
                 </div>
 
-                {/* Filter Tabs */}
                 <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
                   {[
                     { id: 'all', label: 'All Orders' },
@@ -319,7 +315,6 @@ const UserDashboard = () => {
                 </div>
               </div>
 
-              {/* Order Cards Container */}
               {filteredOrders.length > 0 ? (
                 <div className="space-y-6">
                   {filteredOrders.map((order) => {
@@ -338,9 +333,9 @@ const UserDashboard = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="bg-[#121212] border border-[#26241E] hover:border-[#C9A84C]/50 rounded-2xl p-5 sm:p-6 shadow-xl transition-all duration-300"
                       >
-                        {/* Card Top Meta Section */}
+
                         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#26241E]">
-                          {/* Left Details: Order ID & Payment ID */}
+
                           <div className="space-y-1.5">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="text-[10px] font-bold text-[#A39E93] uppercase tracking-wider font-serif">Order ID:</span>
@@ -371,7 +366,6 @@ const UserDashboard = () => {
                             </div>
                           </div>
 
-                          {/* Right Details: Date & Status Badges */}
                           <div className="flex flex-col sm:flex-row lg:items-end gap-2 text-right">
                             <div className="text-xs text-[#A39E93]">
                               <span className="text-[10px] uppercase block font-serif text-[#888]">Payment Date & Time</span>
@@ -392,7 +386,6 @@ const UserDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Step-by-Step Delivery Timeline Tracker */}
                         <div className="my-5 p-4 bg-[#0A0A0A] rounded-xl border border-[#26241E]">
                           <div className="flex justify-between items-center mb-3">
                             <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5">
@@ -426,7 +419,6 @@ const UserDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Product Summary Items List */}
                         <div className="space-y-4">
                           <h4 className="text-xs font-serif font-bold text-[#C9A84C] uppercase tracking-wider border-b border-[#26241E] pb-2">
                             Product Items in this Order ({order.items?.length || 1})
@@ -443,9 +435,9 @@ const UserDashboard = () => {
                                 key={idx}
                                 className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 bg-[#0A0A0A] rounded-xl border border-[#26241E] hover:border-[#C9A84C]/30 transition-all"
                               >
-                                {/* Left Product Image & Details */}
+
                                 <div className="flex items-start gap-4 min-w-0 flex-1">
-                                  {/* Product Image */}
+
                                   <div className="w-20 h-20 sm:w-24 sm:h-24 bg-[#141414] border border-[#26241E] rounded-xl p-1.5 flex items-center justify-center flex-shrink-0 overflow-hidden relative group">
                                     <img
                                       src={itemImgUrl}
@@ -460,7 +452,6 @@ const UserDashboard = () => {
                                     </span>
                                   </div>
 
-                                  {/* Text Summary */}
                                   <div className="min-w-0 flex-1 space-y-1">
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <h5 className="font-serif font-bold text-[#FFF5D6] text-sm sm:text-base leading-snug">
@@ -476,7 +467,6 @@ const UserDashboard = () => {
                                       </span>
                                     </div>
 
-                                    {/* Product ID Badge */}
                                     <div className="flex items-center gap-2 text-[10px] text-[#A39E93] font-mono">
                                       <Tag size={11} className="text-[#C9A84C]" />
                                       <span>Product ID:</span>
@@ -485,14 +475,12 @@ const UserDashboard = () => {
                                       </span>
                                     </div>
 
-                                    {/* Category */}
                                     {item.category && (
                                       <p className="text-[10px] text-[#C9A84C] font-bold uppercase tracking-wider">
                                         Category: {item.category}
                                       </p>
                                     )}
 
-                                    {/* Custom Measurements */}
                                     {item.customMeasurements && (
                                       <div className="mt-2 text-[11px] text-[#D4B559] bg-[#141414] p-2.5 rounded-lg border-l-2 border-[#C9A84C] space-y-0.5 font-sans">
                                         <span className="font-serif font-bold block text-[10px] text-[#C9A84C] uppercase">Bespoke Custom Measurements:</span>
@@ -504,7 +492,6 @@ const UserDashboard = () => {
                                   </div>
                                 </div>
 
-                                {/* Right Financial Summary per Item */}
                                 <div className="text-right sm:self-center flex sm:flex-col justify-between items-center sm:items-end w-full sm:w-auto border-t sm:border-t-0 border-[#26241E] pt-2 sm:pt-0">
                                   <span className="text-[10px] text-[#888] font-serif uppercase">Unit Price: {formatCurrency(itemPrice)}</span>
                                   <span className="text-base font-serif font-bold text-[#C9A84C]">
@@ -517,9 +504,8 @@ const UserDashboard = () => {
                           })}
                         </div>
 
-                        {/* Delivery Address & Financial Totals Footer Grid */}
                         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#26241E]">
-                          {/* Delivery Address Card */}
+
                           <div className="bg-[#0A0A0A] p-4 rounded-xl border border-[#26241E] space-y-1.5 text-xs">
                             <div className="flex items-center justify-between border-b border-[#26241E] pb-2 mb-2">
                               <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-wider font-serif flex items-center gap-1.5">
@@ -537,7 +523,6 @@ const UserDashboard = () => {
                             </div>
                           </div>
 
-                          {/* Billing & Actions Card */}
                           <div className="bg-[#0A0A0A] p-4 rounded-xl border border-[#26241E] space-y-3 flex flex-col justify-between">
                             <div>
                               <div className="flex items-center justify-between border-b border-[#26241E] pb-2 mb-2">
@@ -567,7 +552,6 @@ const UserDashboard = () => {
                               </div>
                             </div>
 
-                            {/* Action Buttons */}
                             <div className="pt-2 flex items-center gap-2">
                               <button
                                 onClick={() => setSelectedInvoiceOrder(order)}
@@ -599,7 +583,6 @@ const UserDashboard = () => {
                 </div>
               )}
 
-              {/* Modal for Detailed Printable Invoice */}
               <AnimatePresence>
                 {selectedInvoiceOrder && (
                   <motion.div
@@ -616,7 +599,7 @@ const UserDashboard = () => {
                       className="bg-[#0A0A0A] border-2 border-[#C9A84C] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl text-[#E8E0CC] my-8 font-serif"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {/* Modal Header */}
+
                       <div className="flex justify-between items-start border-b border-[#26241E] pb-4 mb-6">
                         <div>
                           <h2 className="text-xl font-bold text-[#C9A84C] uppercase tracking-widest">VÆROX SMART LIVING</h2>
@@ -630,7 +613,6 @@ const UserDashboard = () => {
                         </button>
                       </div>
 
-                      {/* Modal Content */}
                       <div className="space-y-5 text-xs">
                         <div className="bg-[#121212] p-4 rounded-xl border border-[#26241E] space-y-2">
                           <div className="flex justify-between">
@@ -651,7 +633,6 @@ const UserDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Customer & Address */}
                         <div className="bg-[#121212] p-4 rounded-xl border border-[#26241E] space-y-1">
                           <h4 className="font-bold text-[#C9A84C] uppercase text-[10px] tracking-wider mb-2">Delivery Address Details</h4>
                           <p className="font-bold text-[#FFF5D6] text-sm">{selectedInvoiceOrder.user?.name || user?.name}</p>
@@ -665,7 +646,6 @@ const UserDashboard = () => {
                           </p>
                         </div>
 
-                        {/* Items Table */}
                         <div className="space-y-2">
                           <h4 className="font-bold text-[#C9A84C] uppercase text-[10px] tracking-wider">Purchased Product Summary</h4>
                           <div className="bg-[#121212] rounded-xl border border-[#26241E] overflow-hidden">
@@ -695,14 +675,12 @@ const UserDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Grand Total */}
                         <div className="bg-[#121212] p-4 rounded-xl border border-[#26241E] flex justify-between items-center text-sm font-bold">
                           <span className="text-[#FFF5D6] uppercase">Total Amount Paid:</span>
                           <span className="text-[#C9A84C] text-lg">{formatCurrency(selectedInvoiceOrder.totalAmount)}</span>
                         </div>
                       </div>
 
-                      {/* Modal Footer */}
                       <div className="mt-6 pt-4 border-t border-[#26241E] flex justify-between items-center gap-3">
                         <button
                           onClick={() => window.print()}
@@ -865,7 +843,7 @@ const UserDashboard = () => {
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Visual Avatar Info Header */}
+
                 <div className="flex items-center gap-4 bg-[#121212] p-4 rounded-2xl border border-[#26241E] max-w-md">
                   <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] flex items-center justify-center text-black font-extrabold text-lg shadow-md">
                     {getInitials(user?.name)}
@@ -876,7 +854,6 @@ const UserDashboard = () => {
                   </div>
                 </div>
 
-                {/* Profile Grid Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
                   <div className="border border-[#26241E] p-4 rounded-xl flex items-center gap-3 bg-[#121212]">
                     <User className="text-[#C9A84C] flex-shrink-0" size={20} />
@@ -974,7 +951,6 @@ const UserDashboard = () => {
                         <p className="font-bold text-[#C9A84C] text-xs sm:text-sm mt-1">{formatCurrency(totalPrice)}</p>
                       </div>
 
-                      {/* Compact quantity controls */}
                       <div className="flex items-center bg-[#0A0A0A] border border-[#26241E] rounded-full shadow-2xs overflow-hidden h-7 w-[68px] sm:w-[84px] px-0.5 justify-between">
                         <motion.button
                           whileTap={{ scale: 0.85 }}
@@ -1157,7 +1133,7 @@ const UserDashboard = () => {
                       key={msg._id}
                       className="border border-[#26241E] hover:border-[#C9A84C]/40 rounded-2xl p-5 sm:p-6 bg-[#121212] transition-all duration-300 shadow-xl"
                     >
-                      {/* Top Bar: Subject & Status */}
+
                       <div className="flex justify-between items-start gap-4 flex-wrap pb-3 border-b border-[#26241E]">
                         <div>
                           <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif block">
@@ -1180,7 +1156,6 @@ const UserDashboard = () => {
                         </div>
                       </div>
 
-                      {/* User's Original Message */}
                       <div className="py-4">
                         <span className="text-[10px] font-bold text-[#A39E93] uppercase tracking-wider block mb-1">
                           Your Submitted Query:
@@ -1190,7 +1165,6 @@ const UserDashboard = () => {
                         </div>
                       </div>
 
-                      {/* Official Admin Reply Banner */}
                       {hasReply ? (
                         <div className="mt-2 p-5 bg-gradient-to-br from-[#1F1B10] to-[#121212] border-2 border-[#C9A84C]/40 rounded-xl space-y-2 shadow-inner">
                           <div className="flex justify-between items-center flex-wrap gap-2 pb-2 border-b border-[#C9A84C]/20">
@@ -1287,7 +1261,6 @@ const UserDashboard = () => {
                       <span className="font-mono text-[#C9A84C]">{message._id.substring(0, 10).toUpperCase()}</span>
                     </div>
 
-                    {/* Seller Response */}
                     {message.response && (
                       <div className="mt-4 p-4 bg-gradient-to-br from-[#1F1B10] to-[#121212] border border-[#C9A84C]/40 rounded-xl relative overflow-hidden">
                         <div className="flex justify-between items-center gap-4 flex-wrap">
@@ -1323,13 +1296,12 @@ const UserDashboard = () => {
           </motion.div>
         )
 
-      default: // dashboard statistics landing
+      default:
         return (
           <div className="space-y-6">
 
-            {/* Quick Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {/* Stat 1: My Orders */}
+
               <motion.div
                 whileHover={{ scale: 1.02, y: -2 }}
                 onClick={() => setActiveSection('orders')}
@@ -1344,7 +1316,6 @@ const UserDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Stat 2: Cart Items */}
               <motion.div
                 whileHover={{ scale: 1.02, y: -2 }}
                 onClick={() => setActiveSection('cart')}
@@ -1359,7 +1330,6 @@ const UserDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Stat 3: Wishlist Saved */}
               <motion.div
                 whileHover={{ scale: 1.02, y: -2 }}
                 onClick={() => setActiveSection('wishlist')}
@@ -1374,7 +1344,6 @@ const UserDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Stat 4: Account Status */}
               <motion.div
                 whileHover={{ scale: 1.02, y: -2 }}
                 onClick={() => setActiveSection('profile')}
@@ -1390,10 +1359,8 @@ const UserDashboard = () => {
               </motion.div>
             </div>
 
-            {/* Split Widgets */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
-              {/* Profile Overview Card */}
               <div className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-2xl p-5 sm:p-6 space-y-4 text-[#E8E0CC]">
                 <div className="flex justify-between items-center">
                   <h3 className="text-sm font-serif font-extrabold text-[#FFF5D6] uppercase tracking-wide">Account Summary</h3>
@@ -1406,7 +1373,6 @@ const UserDashboard = () => {
                   </button>
                 </div>
 
-                {/* Circular Profile Avatar info */}
                 <div className="flex items-center gap-4 bg-[#121212] p-4 rounded-xl border border-[#26241E]">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] flex items-center justify-center text-black font-black text-sm shadow-md">
                     {getInitials(user?.name)}
@@ -1438,7 +1404,6 @@ const UserDashboard = () => {
                 </div>
               </div>
 
-              {/* Cart Summary Card */}
               <div className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-2xl p-5 sm:p-6 space-y-4 text-[#E8E0CC]">
                 <div className="flex justify-between items-center">
                   <h3 className="text-sm font-serif font-extrabold text-[#FFF5D6] uppercase tracking-wide">Cart Overview</h3>
@@ -1484,7 +1449,6 @@ const UserDashboard = () => {
 
             </div>
 
-            {/* Support Messages Widget */}
             <div className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-2xl p-5 sm:p-6 space-y-4 text-[#E8E0CC]">
               <div className="flex justify-between items-center">
                 <h3 className="text-sm font-serif font-extrabold text-[#FFF5D6] uppercase tracking-wide">Recent Help Message</h3>
@@ -1524,7 +1488,6 @@ const UserDashboard = () => {
               )}
             </div>
 
-            {/* Quick Actions Panel */}
             <div className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-2xl p-5 sm:p-6 text-[#E8E0CC]">
               <h3 className="text-sm font-serif font-extrabold text-[#FFF5D6] uppercase tracking-wide mb-4">Quick Actions</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -1561,7 +1524,7 @@ const UserDashboard = () => {
 
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC] flex">
-      {/* Sidebar navigation */}
+
       <Sidebar
         activeSection={activeSection}
         setActiveSection={setActiveSection}
@@ -1576,9 +1539,8 @@ const UserDashboard = () => {
         }}
       />
 
-      {/* Main dashboard viewport */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Sticky Mobile/Desktop Welcome Header */}
+
         <motion.header
           className="bg-[#0A0A0A] border-b border-[#26241E] shadow-2xl sticky top-16 md:top-0 z-30"
           initial={{ y: -50, opacity: 0 }}
@@ -1603,7 +1565,6 @@ const UserDashboard = () => {
           </div>
         </motion.header>
 
-        {/* Dashboard contents wrapper */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <AnimatePresence mode="wait">
             <motion.div

@@ -45,15 +45,15 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, setIsOpen }) => {
 
   const renderSidebarContent = (isMobileView = false) => (
     <>
-      {/* Sidebar Header */}
+
       <div className="p-5 border-b border-[#26241E] flex justify-between items-center bg-black">
         <div>
           <h1 className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] uppercase tracking-wider font-serif">Seller Panel</h1>
           <p className="text-[#E8E0CC]/60 text-[10px] uppercase tracking-widest mt-0.5">Management Dashboard</p>
         </div>
-        {/* Close button for mobile drawer */}
+
         {isMobileView && (
-          <button 
+          <button
             onClick={() => setIsOpen(false)}
             className="p-1.5 rounded-lg text-[#E8E0CC]/70 hover:text-white hover:bg-[#141414] transition-colors"
           >
@@ -61,24 +61,23 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, setIsOpen }) => {
           </button>
         )}
       </div>
-      
-      {/* Navigation Menu */}
+
       <nav className="flex-1 py-6 px-3 overflow-y-auto bg-black">
         <ul className="space-y-1.5">
           {menuItems.map((item) => (
             <li key={item.id}>
-              <Link 
-                to="#" 
+              <Link
+                to="#"
                 onClick={(e) => {
                   e.preventDefault()
                   setActiveSection(item.id)
                   if (isMobileView) {
-                    setIsOpen(false) // Close drawer on selection on mobile
+                    setIsOpen(false)
                   }
                 }}
                 className={`flex items-center px-4 py-3 text-xs font-bold uppercase tracking-wider rounded-lg transition-all duration-200 ${
-                  activeSection === item.id 
-                    ? 'bg-[#C9A84C]/10 text-[#C9A84C] border-l-4 border-[#C9A84C] shadow-[inset_0_0_12px_rgba(201,168,76,0.1)]' 
+                  activeSection === item.id
+                    ? 'bg-[#C9A84C]/10 text-[#C9A84C] border-l-4 border-[#C9A84C] shadow-[inset_0_0_12px_rgba(201,168,76,0.1)]'
                     : 'text-[#E8E0CC]/70 hover:bg-[#141414] hover:text-white border-l-4 border-transparent'
                 }`}
               >
@@ -91,10 +90,9 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, setIsOpen }) => {
           ))}
         </ul>
       </nav>
-      
-      {/* Logout Section */}
+
       <div className="p-4 border-t border-[#26241E] bg-black">
-        <button 
+        <button
           onClick={handleLogout}
           className="w-full flex items-center px-4 py-3 text-xs font-bold uppercase tracking-wider text-[#E8E0CC]/70 hover:bg-rose-950/20 hover:text-rose-400 border border-[#26241E] hover:border-rose-900/40 rounded-xl transition-all duration-300"
         >
@@ -109,17 +107,16 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, setIsOpen }) => {
 
   return (
     <>
-      {/* Desktop Sidebar (static, always visible on md screens and larger) */}
+
       <div className="hidden md:flex z-[40] w-64 bg-black border-r border-[#26241E] text-[#E8E0CC] flex-col h-[calc(100vh-4rem)] sticky top-16">
         {renderSidebarContent(false)}
       </div>
 
-      {/* Mobile Sidebar (animated drawer sliding from the right) */}
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop */}
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -128,8 +125,7 @@ const Sidebar = ({ activeSection, setActiveSection, isOpen, setIsOpen }) => {
               onClick={() => setIsOpen(false)}
             />
 
-            {/* Drawer */}
-            <motion.div 
+            <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}

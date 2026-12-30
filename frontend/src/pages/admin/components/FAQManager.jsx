@@ -87,7 +87,7 @@ export const FAQManager = () => {
 
   return (
     <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl p-6 sm:p-8 shadow-2xl text-[#E8E0CC] space-y-6 font-sans">
-      {/* Top Header */}
+
       <div className="flex justify-between items-center flex-wrap gap-4 border-b border-[#26241E] pb-5">
         <div>
           <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest block font-serif">
@@ -131,7 +131,6 @@ export const FAQManager = () => {
         </motion.div>
       )}
 
-      {/* Add Modal */}
       <AnimatePresence>
         {showAddModal && (
           <motion.div
@@ -208,7 +207,6 @@ export const FAQManager = () => {
         )}
       </AnimatePresence>
 
-      {/* FAQ List */}
       <div className="space-y-4">
         {faqs.map((item, index) => {
           const isEditing = editingId === item.id
@@ -274,7 +272,6 @@ export const FAQManager = () => {
                     </p>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => handleMove(index, -1)}

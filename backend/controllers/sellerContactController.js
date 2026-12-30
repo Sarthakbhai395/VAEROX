@@ -1,13 +1,10 @@
 const Contact = require('../models/Contact');
 
-// @desc    Get all contact messages for sellers
-// @route   GET /api/seller/contact
-// @access  Private (Seller only)
 exports.getSellerContactMessages = async (req, res, next) => {
   try {
-    // Get original contact inquiries (identified cleanly via isSellerResponse flag)
-    const contacts = await Contact.find({ 
-      isSellerResponse: { $ne: true } 
+
+    const contacts = await Contact.find({
+      isSellerResponse: { $ne: true }
     })
       .populate('user', 'name email')
       .populate('response')
@@ -27,15 +24,11 @@ exports.getSellerContactMessages = async (req, res, next) => {
   }
 };
 
-// @desc    Send a response to a contact message
-// @route   POST /api/seller/contact/:id/response
-// @access  Private (Seller only)
 exports.sendContactResponse = async (req, res, next) => {
   try {
     const { responseMessage } = req.body;
     const contactId = req.params.id;
 
-    // Find the original contact message and populate the user
     const contact = await Contact.findById(contactId).populate('user', 'name email');
 
     if (!contact) {
@@ -45,24 +38,21 @@ exports.sendContactResponse = async (req, res, next) => {
       });
     }
 
-    // Create a response message
     const response = new Contact({
       name: `${req.user.name} (Seller Response)`,
       email: req.user.email,
       subject: `Re: ${contact.subject}`,
       message: responseMessage,
       isSellerResponse: true,
-      // Always associate response with the user who sent the original message
+
       user: contact.user ? contact.user._id : null
     });
 
     const savedResponse = await response.save();
 
-    // Update the original message with response reference
     contact.response = savedResponse._id;
     await contact.save();
 
-    // Also populate the response before sending it back
     const populatedResponse = await Contact.findById(savedResponse._id).populate('user', 'name email');
 
     res.status(201).json({
@@ -86,14 +76,11 @@ exports.sendContactResponse = async (req, res, next) => {
   }
 };
 
-// @desc    Get all responses sent by seller
-// @route   GET /api/seller/contact/responses
-// @access  Private (Seller only)
 exports.getSellerContactResponses = async (req, res, next) => {
   try {
-    // Get all contact messages created as seller responses
-    const responses = await Contact.find({ 
-      isSellerResponse: true 
+
+    const responses = await Contact.find({
+      isSellerResponse: true
     })
     .populate('user', 'name email')
     .sort({ createdAt: -1 });
@@ -112,14 +99,10 @@ exports.getSellerContactResponses = async (req, res, next) => {
   }
 };
 
-// @desc    Delete a contact message
-// @route   DELETE /api/seller/contact/:id
-// @access  Private (Seller only)
 exports.deleteContactMessage = async (req, res, next) => {
   try {
     const contactId = req.params.id;
 
-    // Find the contact message
     const contact = await Contact.findById(contactId);
 
     if (!contact) {
@@ -129,22 +112,20 @@ exports.deleteContactMessage = async (req, res, next) => {
       });
     }
 
-    // Check if it's a response message
     if (contact.name.includes('Seller Response')) {
-      // If it's a response, we need to find the original message and remove the response reference
+
       const originalMessage = await Contact.findOne({ response: contactId });
       if (originalMessage) {
         originalMessage.response = undefined;
         await originalMessage.save();
       }
     } else {
-      // If it's an original message and has a response, delete the response as well
+
       if (contact.response) {
         await Contact.findByIdAndDelete(contact.response);
       }
     }
 
-    // Delete the contact message
     await Contact.findByIdAndDelete(contactId);
 
     res.status(200).json({

@@ -1,9 +1,6 @@
 const User = require('../models/User');
 const Activity = require('../models/Activity');
 
-// @desc    Get all users
-// @route   GET /api/users
-// @access  Private/Admin
 exports.getUsers = async (req, res, next) => {
   try {
     const users = await User.find();
@@ -21,9 +18,6 @@ exports.getUsers = async (req, res, next) => {
   }
 };
 
-// @desc    Get all sellers
-// @route   GET /api/users/sellers
-// @access  Private/Admin
 exports.getSellers = async (req, res, next) => {
   try {
     const sellers = await User.find({ role: 'seller' });
@@ -41,9 +35,6 @@ exports.getSellers = async (req, res, next) => {
   }
 };
 
-// @desc    Get single user
-// @route   GET /api/users/:id
-// @access  Private/Admin
 exports.getUser = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
@@ -67,9 +58,6 @@ exports.getUser = async (req, res, next) => {
   }
 };
 
-// @desc    Create user
-// @route   POST /api/users
-// @access  Private/Admin
 exports.createUser = async (req, res, next) => {
   try {
     const allowedPayload = {};
@@ -107,9 +95,6 @@ exports.createUser = async (req, res, next) => {
   }
 };
 
-// @desc    Update user
-// @route   PUT /api/users/:id
-// @access  Private/Admin
 exports.updateUser = async (req, res, next) => {
   try {
     const allowedUpdate = {};
@@ -157,9 +142,6 @@ exports.updateUser = async (req, res, next) => {
   }
 };
 
-// @desc    Delete user
-// @route   DELETE /api/users/:id
-// @access  Private/Admin
 exports.deleteUser = async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
@@ -171,10 +153,8 @@ exports.deleteUser = async (req, res, next) => {
       });
     }
 
-    // Use deleteOne() instead of remove() for newer Mongoose versions
     await user.deleteOne();
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: 'DELETE_USER',
@@ -194,12 +174,9 @@ exports.deleteUser = async (req, res, next) => {
   }
 };
 
-// @desc    Update current user profile
-// @route   PUT /api/users/profile
-// @access  Private
 exports.updateProfile = async (req, res, next) => {
   try {
-    // Allow updating defined values among name, email, phone, and address only
+
     const fieldsToUpdate = {};
     for (const field of ['name', 'email', 'phone', 'address']) {
       if (req.body[field] !== undefined) {
@@ -245,9 +222,6 @@ exports.updateProfile = async (req, res, next) => {
   }
 };
 
-// @desc    Block user
-// @route   PUT /api/users/:id/block
-// @access  Private/Admin
 exports.blockUser = async (req, res, next) => {
   try {
     const user = await User.findByIdAndUpdate(
@@ -265,8 +239,7 @@ exports.blockUser = async (req, res, next) => {
         error: 'User not found'
       });
     }
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: user.role === 'seller' ? 'BLOCK_SELLER' : 'BLOCK_USER',
@@ -287,9 +260,6 @@ exports.blockUser = async (req, res, next) => {
   }
 };
 
-// @desc    Unblock user
-// @route   PUT /api/users/:id/unblock
-// @access  Private/Admin
 exports.unblockUser = async (req, res, next) => {
   try {
     const user = await User.findByIdAndUpdate(
@@ -307,8 +277,7 @@ exports.unblockUser = async (req, res, next) => {
         error: 'User not found'
       });
     }
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: user.role === 'seller' ? 'UNBLOCK_SELLER' : 'UNBLOCK_USER',

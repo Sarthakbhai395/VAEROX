@@ -1,4 +1,3 @@
-// Express Server Config - VÆROX Backend Engine v2.2 (Port Binding Verified)
 const express = require('express');
 const dotenv = require('dotenv');
 const helmet = require('helmet');
@@ -11,19 +10,14 @@ const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
 
-// Load env vars
 dotenv.config();
 
-
-// Connect to database unless caller handles connection explicitly
 if (process.env.SKIP_DB_AUTOCONNECT !== 'true') {
   connectDB();
 }
 
-// Initialize app
 const app = express();
 
-// Configure CORS with strict origin validation (explicit allowlist + local dev hosts)
 const allowedOrigins = [
   process.env.CLIENT_URL,
   'https://vaerox-alpha.vercel.app',
@@ -60,7 +54,7 @@ const isOriginAllowed = (origin) => {
 
 const corsOptions = {
   origin: function (origin, callback) {
-    // Allow requests with no origin (same-origin calls, curl/server-to-server)
+
     if (isOriginAllowed(origin)) {
       callback(null, true);
     } else {
@@ -88,11 +82,9 @@ const corsOptions = {
   optionsSuccessStatus: 200
 };
 
-// 1. CORS Middleware MUST be first to answer preflight OPTIONS requests immediately
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 
-// 2. Security Middlewares (Configured with crossOriginResourcePolicy for uploads and assets)
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   crossOriginEmbedderPolicy: false
@@ -102,7 +94,6 @@ app.use(morgan('dev'));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 
-// General API rate limiter (1000 requests per 15 minutes per IP)
 const apiLimiter = rateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 1000,
@@ -110,36 +101,33 @@ const apiLimiter = rateLimiter({
 });
 app.use('/api', apiLimiter);
 
-// NoSQL Injection Sanitization
 app.use(mongoSanitize);
 
-// Middleware to normalize request body in serverless/Netlify environments
 app.use((req, res, next) => {
   if (req.body) {
     if (Buffer.isBuffer(req.body)) {
       try {
         req.body = JSON.parse(req.body.toString('utf8'));
       } catch (e) {
-        // Safe fallback
+
       }
     } else if (typeof req.body === 'object' && req.body.type === 'Buffer' && Array.isArray(req.body.data)) {
       try {
         req.body = JSON.parse(Buffer.from(req.body.data).toString('utf8'));
       } catch (e) {
-        // Safe fallback
+
       }
     } else if (typeof req.body === 'string') {
       try {
         req.body = JSON.parse(req.body);
       } catch (e) {
-        // Safe fallback
+
       }
     }
   }
   next();
 });
 
-// Serve static files from uploads folder
 app.use('/uploads', cors(corsOptions), (req, res, next) => {
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
@@ -148,7 +136,6 @@ app.use('/uploads', cors(corsOptions), (req, res, next) => {
   next();
 }, express.static(path.join(__dirname, 'public', 'uploads')));
 
-// Mount routers with dual path support (/api/* and /*) for bulletproof Vercel Serverless Functions
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const productRoutes = require('./routes/products');
@@ -236,33 +223,26 @@ app.get('/api/test-email', protect, authorize('admin'), async (req, res) => {
   }
 });
 
-
-
-// Root route health check
 app.get('/', (req, res) => {
   res.json({ success: true, message: 'Akario Mart API is running...' });
 });
 
-// Serve frontend files in production
 if (process.env.NODE_ENV === 'production') {
   const frontendPath = path.join(__dirname, '..', 'frontend', 'dist');
-  
+
   if (fs.existsSync(frontendPath)) {
     app.use(express.static(frontendPath));
-    
-    // Serve index.html for all non-API routes
+
     app.get(/^(?!\/api\/).*$/, (req, res) => {
       res.sendFile(path.join(frontendPath, 'index.html'));
     });
   }
 }
 
-// 404 handler for unhandled /api/* routes
 app.use('/api', (req, res) => {
   res.status(404).json({ success: false, error: `API route ${req.originalUrl} not found` });
 });
 
-// Error handler
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
@@ -272,10 +252,9 @@ if (require.main === module && !process.env.VERCEL && !process.env.NETLIFY) {
     console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
   });
 
-  // Handle unhandled promise rejections
   process.on('unhandledRejection', (err, promise) => {
     console.log(`Error: ${err.message}`);
-    // Close server & exit process
+
     server.close(() => {
       process.exit(1);
     });

@@ -1,9 +1,7 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Com styles */
 .btn-primary {
   @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition duration-300 ease-in-out;
 }
@@ -40,18 +38,15 @@
   @apply bg-gray-800;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
 .hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;  
+  scrollbar-width: none;  
 }
 
-/* Line clamp utility */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -60,18 +55,18 @@
 }
 
 :root {
-  /* Custom color variables */
-  --primary: #C9A84C; /* Rich Gold */
-  --secondary: #E8E0CC; /* Champagne / Light Gold */
-  --accent: #FFF5D6; /* Highlight Gold */
-  --dark: #000000; /* Deep Black */
-  --light: #E8E0CC; /* Champagne Text */
+  
+  --primary: #C9A84C; 
+  --secondary: #E8E0CC; 
+  --accent: #FFF5D6; 
+  --dark: #000000; 
+  --light: #E8E0CC; 
   --success: #10b981;
   --warning: #f59e0b;
   --error: #ef4444;
   --neutral: #A39E93;
   
-  /* Spacing variables */
+  
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
@@ -118,7 +113,6 @@ body {
   letter-spacing: 0.01em;
 }
 
-/* Typography styles */
 h1, h2, h3, h4, h5, h6 {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
@@ -126,7 +120,6 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: 0.01em;
 }
 
-/* Button styles */
 .btn-primary {
   @apply bg-gradient-to-r from-[#C9A84C] via-[#D4B559] to-[#9B782B] hover:from-[#E2C266] hover:to-[#B5943C] text-black font-semibold py-2.5 px-6 rounded-lg transition duration-300 ease-in-out transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-[#C9A84C] shadow-[0_0_20px_rgba(201,168,76,0.3)];
 }
@@ -143,7 +136,6 @@ h1, h2, h3, h4, h5, h6 {
   @apply border-2 border-[#C9A84C] text-[#C9A84C] hover:bg-[#C9A84C] hover:text-black font-medium py-2.5 px-6 rounded-lg transition duration-300 ease-in-out shadow-md;
 }
 
-/* Card styles */
 .card {
   @apply bg-[#0A0A0A] rounded-2xl shadow-2xl overflow-hidden transition-all duration-300 ease-in-out border border-[#26241E] text-[#E8E0CC];
 }
@@ -152,12 +144,10 @@ h1, h2, h3, h4, h5, h6 {
   @apply border-[#C9A84C]/60 transform -translate-y-1 shadow-[0_10px_30px_rgba(201,168,76,0.15)];
 }
 
-/* Input styles */
 .input-field {
   @apply w-full px-4 py-2.5 border border-[#26241E] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C9A84C] focus:border-[#C9A84C] transition duration-300 bg-[#121212] text-white shadow-inner placeholder-[#A39E93];
 }
 
-/* Badge styles */
 .badge-discount {
   @apply bg-[#C9A84C] text-black text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider;
 }
@@ -166,12 +156,10 @@ h1, h2, h3, h4, h5, h6 {
   @apply bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-2.5 py-0.5 rounded-full;
 }
 
-/* Container styles */
 .container-main {
   @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
 }
 
-/* Section styles */
 .section-title {
   @apply text-3xl md:text-5xl font-bold text-[#FFF5D6] mb-4 text-center tracking-tight;
 }
@@ -180,12 +168,10 @@ h1, h2, h3, h4, h5, h6 {
   @apply text-base md:text-lg text-[#E8E0CC]/80 mb-12 text-center max-w-3xl mx-auto font-light tracking-wide;
 }
 
-/* Grid layouts */
 .grid-products {
   @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6;
 }
 
-/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -203,7 +189,6 @@ h1, h2, h3, h4, h5, h6 {
   background: #C9A84C;
 }
 
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .lg\:grid-cols-3 {
     grid-template-columns: 1fr;
@@ -224,7 +209,7 @@ h1, h2, h3, h4, h5, h6 {
     @apply text-2xl;
   }
   
-  /* Ensure proper spacing on mobile */
+  
   .max-w-7xl {
     max-width: 100%;
   }
@@ -234,7 +219,7 @@ h1, h2, h3, h4, h5, h6 {
     padding-right: 1rem;
   }
   
-  /* Mobile cart adjustments */
+  
   .sm\:flex-row {
     flex-direction: column;
   }
@@ -252,7 +237,7 @@ h1, h2, h3, h4, h5, h6 {
     margin-top: 1rem;
   }
   
-  /* Mobile wishlist adjustments */
+  
   .wishlist-item {
     flex-direction: column;
     align-items: flex-start;
@@ -283,12 +268,12 @@ h1, h2, h3, h4, h5, h6 {
     padding-bottom: 1rem;
   }
   
-  /* Mobile product card adjustments */
+  
   .product-card {
     max-width: 100%;
   }
   
-  /* Mobile navbar adjustments */
+  
   .navbar-container .hidden.md\:flex {
     display: none;
   }
@@ -298,7 +283,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Additional responsive utilities */
 @media (max-width: 768px) {
   button, a {
     min-height: 44px;
@@ -315,7 +299,7 @@ h1, h2, h3, h4, h5, h6 {
     padding-right: 1rem;
   }
   
-  /* Mobile cart item adjustments */
+  
   .cart-item {
     flex-direction: column;
     align-items: flex-start;
@@ -331,7 +315,7 @@ h1, h2, h3, h4, h5, h6 {
     justify-content: space-between;
   }
   
-  /* Mobile quantity controls */
+  
   .quantity-controls {
     width: 100%;
     justify-content: flex-start;
@@ -343,14 +327,13 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Ensure proper mobile touch targets */
 @media (max-width: 768px) {
   .touch-target {
     min-height: 44px;
     min-width: 44px;
   }
   
-  /* Larger buttons on mobile */
+  
   .mobile-lg-btn {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
@@ -360,7 +343,6 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Tablet specific adjustments */
 @media (min-width: 768px) and (max-width: 1024px) {
   .tablet\:grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -370,7 +352,7 @@ h1, h2, h3, h4, h5, h6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   
-  /* Tablet cart adjustments */
+  
   .tablet-cart-item {
     flex-direction: row;
     align-items: center;
@@ -382,13 +364,11 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Ensure proper responsive images */
 img {
   max-width: 100%;
   height: auto;
 }
 
-/* Responsive table adjustments */
 .responsive-table {
   overflow-x: auto;
 }
@@ -397,7 +377,6 @@ img {
   min-width: 600px;
 }
 
-/* Mobile first approach for forms */
 .form-container {
   width: 100%;
   max-width: 100%;
@@ -413,14 +392,12 @@ img {
   font-size: 1rem;
 }
 
-/* Responsive dashboard cards */
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
 }
 
-/* Mobile friendly modals */
 .modal-container {
   padding: 1rem;
 }
@@ -441,7 +418,6 @@ img {
   }
 }
 
-/* Responsive product grid */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -461,7 +437,6 @@ img {
   }
 }
 
-/* Responsive buttons */
 .responsive-btn {
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
@@ -476,7 +451,6 @@ img {
   }
 }
 
-/* Responsive typography */
 .responsive-h1 {
   font-size: 2rem;
 }
@@ -503,7 +477,6 @@ img {
   }
 }
 
-/* Responsive padding and margins */
 .responsive-py {
   padding-top: 1rem;
   padding-bottom: 1rem;
@@ -526,7 +499,6 @@ img {
   }
 }
 
-/* Responsive cart and wishlist */
 .cart-container,
 .wishlist-container {
   padding: 1rem;
@@ -539,7 +511,6 @@ img {
   }
 }
 
-/* Responsive navbar */
 .navbar-container {
   padding: 0 0.25rem;
 }
@@ -556,7 +527,6 @@ img {
   }
 }
 
-/* Navbar counter styles */
 .navbar-counter {
   position: absolute;
   top: -0.5rem;
@@ -578,13 +548,11 @@ img {
   transition: transform 0.2s ease-in-out;
 }
 
-/* Ensure counters don't overflow */
 .navbar-counter.overflow {
   font-size: 0.6rem;
   padding: 0 0.1rem;
 }
 
-/* Navbar icon animation */
 .navbar-icon-animate {
   animation: navbarPulse 0.5s ease-in-out;
 }
@@ -601,7 +569,6 @@ img {
   }
 }
 
-/* Icon with counter container */
 .icon-with-counter {
   position: relative;
   display: inline-flex;
@@ -628,7 +595,6 @@ img {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-/* Mobile specific navbar adjustments */
 @media (max-width: 768px) {
   .navbar-counter {
     top: -0.4rem;
@@ -646,13 +612,13 @@ img {
     font-size: 0.5rem;
   }
   
-  /* Mobile menu adjustments */
+  
   .mobile-menu-content {
     max-height: calc(100vh - 4rem);
     overflow-y: auto;
   }
   
-  /* Ensure mobile icons don't overlap */
+  
   .mobile-icons-container {
     display: flex;
     align-items: center;
@@ -666,13 +632,10 @@ img {
   }
 }
 
-/* Ensure proper positioning for all counters */
 .relative {
   position: relative;
 }
 
-/* Enhanced Navbar Responsive Styles */
-/* Desktop and tablet */
 @media (min-width: 768px) {
   .navbar-container {
     height: auto;
@@ -691,13 +654,13 @@ img {
     }
   }
   
-  /* Desktop navigation links */
+  
   .navbar-container .md\:flex .font-medium {
     font-size: 0.95rem;
     padding: 0.5rem 0.75rem;
   }
   
-  /* Desktop search bar */
+  
   .navbar-container .hidden.md\:flex input {
     min-width: 180px;
   }
@@ -709,7 +672,6 @@ img {
   }
 }
 
-/* Tablet specific adjustments */
 @media (min-width: 768px) and (max-width: 1023px) {
   .navbar-container .md\:flex .space-x-2 {
     gap: 0.5rem;
@@ -719,65 +681,64 @@ img {
     gap: 0.75rem;
   }
   
-  /* Adjust logo size */
+  
   .navbar-container .text-2xl {
     font-size: 1.75rem;
   }
   
-  /* Adjust button sizes */
+  
   .navbar-container .md\:flex button,
   .navbar-container .md\:flex a {
     padding: 0.4rem 0.75rem;
     font-size: 0.9rem;
   }
   
-  /* Adjust icon sizes */
+  
   .navbar-container .md\:flex svg {
     width: 1.25rem;
     height: 1.25rem;
   }
 }
 
-/* Mobile specific adjustments */
 @media (max-width: 767px) {
   .navbar-container {
     padding: 0 0.75rem;
   }
   
-  /* Adjust navbar height */
+  
   .navbar-container .h-16 {
     height: 4rem;
   }
   
-  /* Adjust logo size */
+  
   .navbar-container .text-xl {
     font-size: 1.35rem;
   }
   
-  /* Mobile menu items */
+  
   .navbar-container .mobile-menu-content a,
   .navbar-container .mobile-menu-content button {
     padding: 0.75rem 1rem;
     font-size: 1.1rem;
   }
   
-  /* Mobile search bar */
+  
   .navbar-container .md\:hidden input {
     padding: 0.75rem;
     font-size: 1rem;
   }
   
-  /* Mobile icons */
+  
   .navbar-container .mobile-icons-container {
     gap: 0.25rem;
   }
   
-  /* Mobile menu spacing */
+  
   .navbar-container .space-y-3 {
     gap: 0.5rem;
   }
   
-  /* Adjust mobile menu padding */
+  
   .navbar-container .px-2 {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
@@ -792,25 +753,24 @@ img {
   }
 }
 
-/* Small mobile devices */
 @media (max-width: 480px) {
   .navbar-container {
     padding: 0 0.5rem;
   }
   
-  /* Further reduce logo size */
+  
   .navbar-container .text-xl {
     font-size: 1.25rem;
   }
   
-  /* Compact mobile menu */
+  
   .navbar-container .mobile-menu-content a,
   .navbar-container .mobile-menu-content button {
     padding: 0.6rem 0.75rem;
     font-size: 1rem;
   }
   
-  /* Compact mobile icons */
+  
   .navbar-container .mobile-icons-container {
     gap: 0.1rem;
   }
@@ -819,7 +779,7 @@ img {
     padding: 0.4rem;
   }
   
-  /* Adjust mobile search */
+  
   .navbar-container .md\:hidden input {
     padding: 0.6rem;
     font-size: 0.9rem;
@@ -835,37 +795,31 @@ img {
   }
 }
 
-/* Ensure navbar is properly spaced */
 .navbar-container + * {
   margin-top: 0;
 }
 
-/* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-/* Hide scrollbar for IE, Edge and Firefox */
+
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;  
+  scrollbar-width: none;  
 }
 
-/* Ensure navbar links are properly spaced */
 .navbar-container .md\:flex a {
   margin: 0 0.25rem;
 }
 
-/* Adjust navbar z-index for proper layering */
 .navbar-container {
   z-index: 100;
 }
 
-/* Ensure navbar shadow is visible */
 .navbar-container .shadow-lg {
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
-/* Responsive search bar adjustments */
 .navbar-container form input {
   min-height: 40px;
 }
@@ -876,18 +830,15 @@ img {
   }
 }
 
-/* Ensure navbar is properly sticky */
 .navbar-container.sticky {
   position: sticky;
   top: 0;
 }
 
-/* Navbar animation adjustments for better performance */
 .navbar-container .motion-div {
   will-change: transform;
 }
 
-/* Ensure navbar text is readable */
 .navbar-container .text-white {
   color: #ffffff;
 }
@@ -896,12 +847,10 @@ img {
   color: #d1d5db;
 }
 
-/* Responsive navbar brand/logo */
 .navbar-container .font-display {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Ensure navbar buttons have proper contrast */
 .navbar-container .bg-blue-600 {
   background-color: #2563eb;
 }
@@ -918,19 +867,16 @@ img {
   background-color: #b91c1c;
 }
 
-/* Ensure navbar counters are visible */
 .navbar-container .icon-counter {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-/* Responsive navbar height adjustments */
 @media (max-height: 600px) {
   .navbar-container .mobile-menu-content {
     max-height: 70vh;
   }
 }
 
-/* Ensure navbar works in landscape mode */
 @media (max-width: 767px) and (orientation: landscape) {
   .navbar-container .h-16 {
     height: 3.5rem;
@@ -945,7 +891,6 @@ img {
   }
 }
 
-/* Enhanced product card styles */
 .product-card {
   transition: all 0.3s ease-in-out;
 }
@@ -955,12 +900,10 @@ img {
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
-/* Enhanced button styles */
 .btn-gradient {
   @apply bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 shadow-md hover:shadow-lg;
 }
 
-/* Enhanced form styles */
 .form-input {
   @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-300 bg-white shadow-sm;
 }
@@ -969,7 +912,6 @@ img {
   @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-300 bg-white shadow-sm;
 }
 
-/* Enhanced card styles */
 .card-gradient {
   @apply bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-lg overflow-hidden transition-all duration-300 ease-in-out;
 }
@@ -978,12 +920,10 @@ img {
   @apply shadow-xl transform -translate-y-1;
 }
 
-/* Enhanced badge styles */
 .badge-gradient {
   @apply bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full;
 }
 
-/* Enhanced text styles */
 .text-gradient {
   @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600;
 }

@@ -25,18 +25,18 @@ const About = () => {
 
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC]">
-      {/* Hero Section */}
+
       <div className="relative h-[80vh] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black z-10"></div>
-        <motion.img 
-          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=1080&fit=crop&q=80" 
-          alt="Luxury VÆROX Collection" 
+        <motion.img
+          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1920&h=1080&fit=crop&q=80"
+          alt="Luxury VÆROX Collection"
           className="w-full h-full object-cover"
           initial={{ scale: 1.15 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.8 }}
         />
-        <motion.div 
+        <motion.div
           className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -45,7 +45,7 @@ const About = () => {
           <div className="mb-4">
             <Logo variant="full" size="lg" />
           </div>
-          <motion.h1 
+          <motion.h1
             className="text-4xl md:text-6xl font-serif font-extrabold mb-4 tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -53,7 +53,7 @@ const About = () => {
           >
             The Heritage of VÆROX
           </motion.h1>
-          <motion.p 
+          <motion.p
             className="text-lg md:text-xl text-[#E8E0CC]/80 font-light max-w-2xl uppercase tracking-[0.3em]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -61,7 +61,7 @@ const About = () => {
           >
             Elevating Everyday Living Through Uncompromising Luxury
           </motion.p>
-          <motion.div 
+          <motion.div
             className="mt-10 flex flex-wrap justify-center gap-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -84,8 +84,8 @@ const About = () => {
       </div>
 
       <div className="container mx-auto px-4 py-16 max-w-7xl">
-        {/* Story Section */}
-        <motion.div 
+
+        <motion.div
           className="mb-24"
           initial="hidden"
           whileInView="show"
@@ -99,26 +99,26 @@ const About = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-[#FFF5D6]">Our Story</h2>
               </div>
               <p className="text-[#E8E0CC]/80 text-base md:text-lg leading-relaxed mb-6">
-                VÆROX x Akariomart stands as a pinnacle of luxury and refine, bringing together 
+                VÆROX x Akariomart stands as a pinnacle of luxury and refine, bringing together
                 world-class fashion, cutting-edge technology, and artisanal lifestyle collections under one roof.
               </p>
               <p className="text-[#E8E0CC]/80 text-base md:text-lg leading-relaxed mb-6">
-                Founded with an ethos to redefine premium shopping, we partner directly with elite designers 
+                Founded with an ethos to redefine premium shopping, we partner directly with elite designers
                 and verified luxury houses, ensuring absolute authenticity and craftsmanship in every order.
               </p>
               <p className="text-[#E8E0CC]/80 text-base md:text-lg leading-relaxed">
-                With white-glove concierge support, fast delivery, and bespoke packaging, 
+                With white-glove concierge support, fast delivery, and bespoke packaging,
                 VÆROX transforms ordinary shopping into an unforgettable journey.
               </p>
             </div>
-            <motion.div 
+            <motion.div
               className="relative h-96 rounded-3xl overflow-hidden border border-[#26241E] shadow-2xl"
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.3 }}
             >
-              <img 
-                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop&q=80" 
-                alt="VÆROX Luxury Flagship" 
+              <img
+                src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop&q=80"
+                alt="VÆROX Luxury Flagship"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-80"></div>
@@ -126,24 +126,23 @@ const About = () => {
           </div>
         </motion.div>
 
-        {/* Mission & Vision */}
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24"
           variants={container}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
         >
-          <motion.div 
+          <motion.div
             className="bg-[#0A0A0A] rounded-3xl shadow-2xl overflow-hidden border border-[#26241E] group hover:border-[#C9A84C]/60 transition-all duration-500"
             variants={item}
             whileHover={{ y: -6 }}
             transition={{ duration: 0.3 }}
           >
             <div className="h-64 overflow-hidden relative">
-              <motion.img 
-                src="https://images.unsplash.com/photo-1553484771-371a605b060b?w=800&h=600&fit=crop&q=80" 
-                alt="Our Mission" 
+              <motion.img
+                src="https://images.unsplash.com/photo-1553484771-371a605b060b?w=800&h=600&fit=crop&q=80"
+                alt="Our Mission"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
@@ -158,22 +157,22 @@ const About = () => {
             <div className="p-8">
               <h2 className="text-2xl font-serif font-bold text-[#FFF5D6] mb-3">Our Mission</h2>
               <p className="text-[#E8E0CC]/80 leading-relaxed text-sm md:text-base">
-                To deliver an unmatched high-luxury e-commerce experience by pairing rare craftsmanship 
+                To deliver an unmatched high-luxury e-commerce experience by pairing rare craftsmanship
                 and verified premium goods with white-glove customer care.
               </p>
             </div>
           </motion.div>
-          
-          <motion.div 
+
+          <motion.div
             className="bg-[#0A0A0A] rounded-3xl shadow-2xl overflow-hidden border border-[#26241E] group hover:border-[#C9A84C]/60 transition-all duration-500"
             variants={item}
             whileHover={{ y: -6 }}
             transition={{ duration: 0.3 }}
           >
             <div className="h-64 overflow-hidden relative">
-              <motion.img 
-                src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop&q=80" 
-                alt="Our Vision" 
+              <motion.img
+                src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop&q=80"
+                alt="Our Vision"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
@@ -189,15 +188,14 @@ const About = () => {
             <div className="p-8">
               <h2 className="text-2xl font-serif font-bold text-[#FFF5D6] mb-3">Our Vision</h2>
               <p className="text-[#E8E0CC]/80 leading-relaxed text-sm md:text-base">
-                To stand as the global benchmark in luxury retail, inspiring refined taste 
+                To stand as the global benchmark in luxury retail, inspiring refined taste
                 and elevating everyday life across every digital touchpoint.
               </p>
             </div>
           </motion.div>
         </motion.div>
 
-        {/* Values Section */}
-        <motion.div 
+        <motion.div
           className="mb-24"
           initial="hidden"
           whileInView="show"
@@ -211,7 +209,7 @@ const About = () => {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <motion.div 
+            <motion.div
               className="bg-[#0A0A0A] p-8 rounded-3xl border border-[#26241E] hover:border-[#C9A84C]/60 transition-all duration-300"
               whileHover={{ y: -4 }}
             >
@@ -226,7 +224,7 @@ const About = () => {
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="bg-[#0A0A0A] p-8 rounded-3xl border border-[#26241E] hover:border-[#C9A84C]/60 transition-all duration-300"
               whileHover={{ y: -4 }}
             >
@@ -241,7 +239,7 @@ const About = () => {
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="bg-[#0A0A0A] p-8 rounded-3xl border border-[#26241E] hover:border-[#C9A84C]/60 transition-all duration-300"
               whileHover={{ y: -4 }}
             >
@@ -258,8 +256,7 @@ const About = () => {
           </div>
         </motion.div>
 
-        {/* Footer CTA Section */}
-        <motion.div 
+        <motion.div
           className="text-center bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-12 md:p-16 relative overflow-hidden"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}

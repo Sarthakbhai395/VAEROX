@@ -23,35 +23,32 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
   const { addModalNotification } = useNotification()
   const { user } = useAuth()
   const [isAdding, setIsAdding] = useState(false)
-  
-  // Get the product ID (use _id if available, otherwise id)
+
   const productId = item?.product?._id || item?.product?.id || item?._id || item?.id
 
-  // Access product details from the nested product object
   const product = item?.product || item
 
-  // Function to get proper image URL
   const getProductImageUrl = (product) => {
     return resolveProductImageUrl(product?.image);
   };
 
-  const discountedPrice = product?.discount 
+  const discountedPrice = product?.discount
     ? product.price * (1 - product.discount / 100)
     : product?.price
 
   const handleAddToCart = async (e) => {
     e.stopPropagation()
-    // Prevent admins and sellers from adding to cart
+
     if (user && (user.role === 'admin' || user.role === 'seller')) {
       addModalNotification('Access Denied', 'Sellers and admins cannot purchase products', 'error')
       return
     }
-    
+
     setIsAdding(true)
     try {
       await onAddToCart(product)
     } catch (error) {
-      // Handled by context
+
     } finally {
       setIsAdding(false)
     }
@@ -63,18 +60,17 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
 
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 sm:p-6 bg-[#0A0A0A] hover:bg-[#121212] transition-all duration-300 gap-4 sm:gap-6 border-b border-[#26241E] text-[#E8E0CC]">
-      
-      {/* Product Image and Details (Left / Center) */}
+
       <div className="flex items-start gap-4 flex-1 min-w-0 w-full">
-        {/* Square Image container */}
-        <div 
+
+        <div
           onClick={() => navigate(`/product/${productId}`)}
           className="w-20 h-20 sm:w-24 sm:h-24 bg-[#050505] rounded-2xl border border-[#26241E] flex items-center justify-center p-2 flex-shrink-0 cursor-pointer hover:border-[#C9A84C] transition-all duration-300 relative group overflow-hidden"
         >
           {product?.image ? (
-            <img 
-              src={getProductImageUrl(product)} 
-              alt={product.name} 
+            <img
+              src={getProductImageUrl(product)}
+              alt={product.name}
               className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
               onError={(e) => {
                 e.target.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=200&h=150';
@@ -87,9 +83,8 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
           )}
         </div>
 
-        {/* Info Column */}
         <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
-          {/* Category Tag */}
+
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[9px] font-bold text-[#C9A84C] bg-[#C9A84C]/10 border border-[#C9A84C]/30 px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
               <Tag size={8} />
@@ -101,15 +96,13 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
             </span>
           </div>
 
-          {/* Product Title */}
-          <h3 
+          <h3
             onClick={() => navigate(`/product/${productId}`)}
             className="font-sans font-semibold text-xs sm:text-sm md:text-base text-[#E8E0CC] hover:text-[#FFF5D6] cursor-pointer transition-all duration-200 line-clamp-2 leading-snug pt-0.5"
           >
             {product?.name || 'Premium Saved Product'}
           </h3>
-          
-          {/* Rating Pill Badge */}
+
           <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
             <div className="flex bg-[#C9A84C] text-black text-[10px] font-extrabold px-2 py-0.5 rounded-md items-center gap-0.5">
               <span>{rating}</span>
@@ -118,7 +111,6 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
             <span className="text-[10px] sm:text-xs text-[#A39E93] font-semibold">({reviews} ratings)</span>
           </div>
 
-          {/* Pricing details */}
           <div className="flex items-baseline gap-2 pt-1 flex-wrap">
             <span className="font-extrabold text-sm sm:text-base text-[#FFF5D6]">
               {formatCurrency(discountedPrice)}
@@ -137,9 +129,8 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
         </div>
       </div>
 
-      {/* Action Buttons (Right / Bottom) */}
       <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center w-full sm:w-auto gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#26241E] mt-2 sm:mt-0">
-        <motion.button 
+        <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={handleAddToCart}
@@ -156,7 +147,7 @@ const WishlistItem = ({ item, onAddToCart, onRemove }) => {
           )}
         </motion.button>
 
-        <motion.button 
+        <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => onRemove(productId)}

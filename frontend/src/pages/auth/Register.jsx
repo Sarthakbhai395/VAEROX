@@ -40,7 +40,6 @@ const Register = () => {
       return
     }
 
-    // Strict Email Format Checking
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     if (!emailRegex.test(email.trim())) {
       setValidationError('Please enter a valid email address (e.g. user@gmail.com).')
@@ -51,9 +50,9 @@ const Register = () => {
       setValidationError('Password must be at least 6 characters long.')
       return
     }
-    
+
     const result = await handleRegister(name.trim(), email.trim(), password, role)
-    
+
     if (result.success) {
       setAttemptCount(0)
       navigate('/login')
@@ -69,7 +68,7 @@ const Register = () => {
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 text-[#E8E0CC]">
-      <motion.div 
+      <motion.div
         className="max-w-md w-full space-y-8 bg-[#0A0A0A] p-10 rounded-2xl shadow-2xl border border-[#26241E]"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -93,9 +92,9 @@ const Register = () => {
             Join High Luxury Membership
           </p>
         </motion.div>
-        
+
         {error && (
-          <motion.div 
+          <motion.div
             className="bg-red-950/30 border border-red-500/40 text-red-300 px-4 py-3 rounded-xl text-sm font-semibold"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -107,7 +106,7 @@ const Register = () => {
         )}
 
         {validationError && (
-          <motion.div 
+          <motion.div
             className="bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm font-semibold"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -117,9 +116,9 @@ const Register = () => {
             <span className="block sm:inline">{validationError}</span>
           </motion.div>
         )}
-        
-        <motion.form 
-          className="mt-8 space-y-6" 
+
+        <motion.form
+          className="mt-8 space-y-6"
           onSubmit={handleSubmit}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -141,7 +140,7 @@ const Register = () => {
                 placeholder="Enter full name"
               />
             </div>
-            
+
             <div>
               <label htmlFor="email-address" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1">
                 Email address
@@ -158,7 +157,7 @@ const Register = () => {
                 placeholder="Enter email address"
               />
             </div>
-            
+
             <div>
               <label htmlFor="password" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1">
                 Password
@@ -197,8 +196,8 @@ const Register = () => {
             </motion.button>
           </div>
         </motion.form>
-        
-        <motion.div 
+
+        <motion.div
           className="text-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

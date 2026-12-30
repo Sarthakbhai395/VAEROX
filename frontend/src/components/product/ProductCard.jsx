@@ -14,8 +14,8 @@ const getDeterministicRating = (productId) => {
   for (let i = 0; i < productId.length; i++) {
     hash = productId.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const rating = 4.0 + (Math.abs(hash % 10) / 10); // Between 4.0 and 5.0
-  const reviews = 50 + (Math.abs(hash) % 950);     // Between 50 and 1000
+  const rating = 4.0 + (Math.abs(hash % 10) / 10);
+  const reviews = 50 + (Math.abs(hash) % 950);
   return { rating: parseFloat(rating.toFixed(1)), reviews };
 };
 
@@ -30,14 +30,14 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
   const handleAddToCart = async (e) => {
     e.preventDefault()
     e.stopPropagation()
-    
+
     setIsAdding(true)
-    
+
     try {
       await addToCart(product)
-      // Notification is now handled in CartContext with modal notification
+
     } catch (error) {
-      // Error will be handled by the CartContext
+
     } finally {
       setIsAdding(false)
     }
@@ -46,31 +46,30 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
   const handleAddToWishlist = async (e) => {
     e.preventDefault()
     e.stopPropagation()
-    
+
     try {
       await addToWishlist(product)
-      // Notification is now handled in WishlistContext with modal notification
+
     } catch (error) {
-      // Error will be handled by the WishlistContext
+
     }
   }
 
   const handleImageClick = (e) => {
     e.preventDefault()
-    // Get the product ID (use _id if available, otherwise id)
+
     const productId = product?._id || product?.id
-    // Redirect to product detail page
+
     navigate(`/product/${productId}`)
   }
 
-  const discountedPrice = product?.discount 
+  const discountedPrice = product?.discount
     ? product.price * (1 - product.discount / 100)
     : product?.price
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
 
-  // Helper to extract all valid images (both new images array and old image string)
   const getProductImages = (product) => {
     if (!product) return [];
     const imagesList = [];
@@ -89,13 +88,10 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
 
   const images = getProductImages(product);
 
-  // Get the product ID (use _id if available, otherwise id)
   const productId = product?._id || product?.id
 
-  // Check if product is already in cart
   const productInCart = isInCart(productId);
-  
-  // Check if user is seller or admin
+
   const isSellerOrAdmin = user && (user.role === 'admin' || user.role === 'seller');
 
   const renderProductImage = () => {
@@ -112,9 +108,9 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
 
     return (
       <div className="relative w-full aspect-[3/4] bg-[#050505] flex items-center justify-center group/img overflow-hidden border-b border-[#26241E]">
-        <img 
-          src={images[currentImageIndex]} 
-          alt={product?.name || 'Product'} 
+        <img
+          src={images[currentImageIndex]}
+          alt={product?.name || 'Product'}
           className="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-105"
           onError={() => setImageError(true)}
           loading={priority || index === 0 ? "eager" : "lazy"}
@@ -122,7 +118,7 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
           width="257"
           height="321"
         />
-        
+
         {images.length > 1 && (
           <>
             <button
@@ -180,18 +176,18 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
   const reviews = product?.reviews || deterministicRating.reviews;
 
   return (
-    <motion.div 
+    <motion.div
       className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-xl hover:border-[#C9A84C]/60 overflow-hidden transition-all duration-300 group relative w-full text-[#E8E0CC] flex flex-row h-44 sm:h-48"
       whileHover={{ y: -3 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
     >
-      {/* Left 50%: Product Image with smooth borderless vertical blend */}
-      <div 
+
+      <div
         onClick={handleImageClick}
         className="cursor-pointer relative overflow-hidden w-1/2 h-full shrink-0 bg-[#050505]"
       >
         {renderProductImage()}
-        {/* Soft edge gradient overlay for butter-smooth transition to details side */}
+
         <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#0A0A0A] pointer-events-none z-10" />
 
         {product?.discount && product.discount > 0 && (
@@ -216,20 +212,18 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
         </motion.button>
       </div>
 
-      {/* Right 50%: Text & Actions */}
       <div className="w-1/2 h-full p-3.5 sm:p-4 flex flex-col justify-between bg-[#0A0A0A] overflow-hidden">
         <div>
           <span className="text-[8.5px] sm:text-[9.5px] font-bold text-[#C9A84C] uppercase tracking-widest block mb-1 truncate">
             {product?.category || 'Category'}
           </span>
-          <h3 
+          <h3
             onClick={handleImageClick}
             className="cursor-pointer font-serif text-xs sm:text-sm font-semibold text-[#E8E0CC] line-clamp-2 hover:text-[#FFF5D6] transition-colors leading-snug mb-1.5"
           >
             {product?.name || 'Product Title'}
           </h3>
-          
-          {/* Rating */}
+
           <div className="flex items-center gap-1.5">
             <div className="flex text-[#C9A84C]">
               {[...Array(5)].map((_, i) => (
@@ -243,7 +237,6 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
           </div>
         </div>
 
-        {/* Price & Action Row */}
         <div className="pt-2 border-t border-[#26241E]/40 flex items-center justify-between gap-2">
           <div>
             {product?.discount && product.discount > 0 ? (
@@ -257,11 +250,11 @@ const ProductCard = ({ product, index = 0, priority = false }) => {
           </div>
 
           {!isSellerOrAdmin && (
-            <motion.button 
+            <motion.button
               onClick={handleAddToCart}
               className={`w-7 sm:w-8 h-7 sm:h-8 rounded-full transition-all duration-300 flex items-center justify-center shrink-0 cursor-pointer ${
-                productInCart 
-                  ? 'bg-emerald-600 text-white shadow-md' 
+                productInCart
+                  ? 'bg-emerald-600 text-white shadow-md'
                   : 'bg-gradient-to-r from-[#C9A84C] to-[#9B782B] text-black font-bold shadow-[0_0_10px_rgba(201,168,76,0.3)] hover:scale-105'
               }`}
               whileHover={{ scale: 1.05 }}

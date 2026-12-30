@@ -4,7 +4,6 @@ const crypto = require('node:crypto');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
-// Isolate test environment from live Atlas / .env overrides before importing server.js
 process.env.NODE_ENV = 'test';
 process.env.SKIP_DB_AUTOCONNECT = 'true';
 process.env.JWT_SECRET = 'qa_test_jwt_secret_key_for_isolated_suite_2026';
@@ -62,7 +61,6 @@ test.before(async () => {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri());
 
-  // Seed admin user explicitly
   await User.create({
     name: 'QA Admin',
     email: 'admin@gmail.com',
@@ -91,7 +89,7 @@ test.after(async () => {
 });
 
 test('1. Authentication, Registration Validation, & Hardcoded Backdoor Removal', async () => {
-  // Reject invalid email & weak password & admin privilege escalation
+
   const badEmail = await api('/api/auth/register', {
     method: 'POST',
     body: { name: 'Bad', email: 'not-an-email', password: 'Password123' }
@@ -110,7 +108,6 @@ test('1. Authentication, Registration Validation, & Hardcoded Backdoor Removal',
   });
   assert.equal(privEsc.status, 400);
 
-  // Register Customer 1, Customer 2, Seller 1, Seller 2
   const c1 = await api('/api/auth/register', {
     method: 'POST',
     body: { name: "O'Connor & Co", email: 'customer1@example.com', password: 'Password123', role: 'user' }
@@ -121,7 +118,6 @@ test('1. Authentication, Registration Validation, & Hardcoded Backdoor Removal',
   state.customerToken = c1.json.token;
   state.customerUserId = c1.json.data.id;
 
-  // Duplicate email fails cleanly with 400
   const dup = await api('/api/auth/register', {
     method: 'POST',
     body: { name: 'Dup', email: 'customer1@example.com', password: 'Password123' }
@@ -151,14 +147,12 @@ test('1. Authentication, Registration Validation, & Hardcoded Backdoor Removal',
   assert.equal(s2.status, 201);
   state.seller2Token = s2.json.token;
 
-  // Verify wrong password for admin fails cleanly with 401
   const wrongPassAttempt = await api('/api/auth/login', {
     method: 'POST',
     body: { email: 'admin@gmail.com', password: 'wrongpass123', role: 'admin' }
   });
   assert.equal(wrongPassAttempt.status, 401);
 
-  // Verify default admin login succeeds & sets HttpOnly + SameSite=Lax cookie
   const adminLogin = await api('/api/auth/login', {
     method: 'POST',
     body: { email: 'admin@gmail.com', password: '123456', role: 'admin' }
@@ -172,16 +166,14 @@ test('1. Authentication, Registration Validation, & Hardcoded Backdoor Removal',
 });
 
 test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', async () => {
-  // Contact debug PII dump must reject unauthenticated & non-admin requests
+
   assert.equal((await api('/api/contact/debug')).status, 401);
   assert.equal((await api('/api/contact/debug', { token: state.customerToken })).status, 403);
   assert.equal((await api('/api/contact/debug', { token: state.adminToken })).status, 200);
 
-  // Test email endpoint must reject unauthenticated & non-admin requests
   assert.equal((await api('/api/test-email')).status, 401);
   assert.equal((await api('/api/test-email', { token: state.customerToken })).status, 403);
 
-  // Admin endpoints enforce admin role
   for (const path of ['/api/users/admin', '/api/custom-fits/admin', '/api/payment/orders/admin', '/api/activities']) {
     assert.equal((await api(path)).status, 401, `${path} unauth`);
     assert.equal((await api(path, { token: state.customerToken })).status, 403, `${path} customer`);
@@ -189,7 +181,6 @@ test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', a
     assert.equal((await api(path, { token: state.adminToken })).status, 200, `${path} admin`);
   }
 
-  // User profile update cannot elevate role or bypass block status via mass assignment
   const profRes = await api('/api/users/profile', {
     method: 'PUT',
     token: state.customerToken,
@@ -199,7 +190,6 @@ test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', a
   assert.equal(profRes.json.data.name, "O'Connor Updated");
   assert.equal(profRes.json.data.role, 'user');
 
-  // Product ownership & seller overwrite protection
   const createProd = await api('/api/products', {
     method: 'POST',
     token: state.seller1Token,
@@ -218,7 +208,6 @@ test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', a
   state.productId = createProd.json.data._id;
   state.discountedProductPrice = 9000;
 
-  // Seller 2 cannot modify or delete Seller 1's product (403 Forbidden)
   const crossEdit = await api(`/api/products/${state.productId}`, {
     method: 'PUT',
     token: state.seller2Token,
@@ -226,7 +215,6 @@ test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', a
   });
   assert.equal(crossEdit.status, 403);
 
-  // Seller 1 cannot reassign seller via mass assignment
   const sellerMassAssign = await api(`/api/products/${state.productId}`, {
     method: 'PUT',
     token: state.seller1Token,
@@ -235,7 +223,6 @@ test('2. RBAC, Unauthenticated Route Lockdowns, & Mass Assignment Protection', a
   assert.equal(sellerMassAssign.status, 200);
   assert.equal(sellerMassAssign.json.data.seller, state.seller1Id);
 
-  // Blocked user token immediately rejected on protected route
   const blockRes = await api(`/api/users/admin/${state.customerUserId}/block`, {
     method: 'PUT',
     token: state.adminToken
@@ -267,14 +254,12 @@ test('3. CORS Allowlist Enforcement, Security Headers, NoSQLi & Prototype Pollut
   });
   assert.equal(spoofCors.headers.get('access-control-allow-origin'), null);
 
-  // NoSQL injection login payload stripped
   const nosqli = await api('/api/auth/login', {
     method: 'POST',
     body: { email: { $ne: '' }, password: { $gt: '' } }
   });
   assert.ok(nosqli.status === 400 || nosqli.status === 401);
 
-  // Prototype pollution attempt in JSON string body
   const protoRes = await api('/api/products', {
     method: 'POST',
     token: state.seller1Token,
@@ -290,7 +275,6 @@ test('4. Per-User OTP Brute-Force Lockout & Legacy Reset Password Validation', a
   const realOtp = userDoc.generateOTP();
   await userDoc.save({ validateBeforeSave: false });
 
-  // 4 failed attempts -> 400
   for (let i = 0; i < 4; i += 1) {
     const failRes = await api('/api/auth/verify-otp', {
       method: 'POST',
@@ -299,21 +283,18 @@ test('4. Per-User OTP Brute-Force Lockout & Legacy Reset Password Validation', a
     assert.equal(failRes.status, 400);
   }
 
-  // 5th failed attempt triggers per-account lockout (429) and invalidates OTP
   const lockoutRes = await api('/api/auth/verify-otp', {
     method: 'POST',
     body: { email: 'customer1@example.com', otp: '999999' }
   });
   assert.equal(lockoutRes.status, 429);
 
-  // Subsequent attempt even with the formerly valid OTP is rejected
   const postLockRes = await api('/api/auth/verify-otp', {
     method: 'POST',
     body: { email: 'customer1@example.com', otp: realOtp }
   });
   assert.equal(postLockRes.status, 400);
 
-  // Legacy resetpassword rejects short/empty password
   const u2 = await User.findOne({ email: 'customer2@example.com' });
   const resetTok = u2.getResetPasswordToken();
   await u2.save({ validateBeforeSave: false });
@@ -325,7 +306,7 @@ test('4. Per-User OTP Brute-Force Lockout & Legacy Reset Password Validation', a
 });
 
 test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Isolation', async () => {
-  // Cart rejects unconfirmed Custom Fit or out-of-range chest
+
   const unconfCart = await api('/api/users/cart', {
     method: 'POST',
     token: state.customerToken,
@@ -378,7 +359,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   const sign = (orderId, paymentId) =>
     crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update(`${orderId}|${paymentId}`).digest('hex');
 
-  // Invalid Razorpay signature rejected
   const badSig = await api('/api/payment/verify', {
     method: 'POST',
     token: state.customerToken,
@@ -390,7 +370,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   });
   assert.equal(badSig.status, 400);
 
-  // Price tampering (client modifies item price from 9000 to 1 with valid signature) rejected
   const oidTamper = 'order_tamper_price';
   const pidTamper = 'pay_tamper_price';
   const priceTamper = await api('/api/payment/verify', {
@@ -412,7 +391,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   });
   assert.equal(priceTamper.status, 400);
 
-  // Legitimate confirmed Custom Fit checkout with WELCOME10 coupon (9000 * 0.9 = 8100 + 8% tax = 8748)
   const oidGood = 'order_custom_ok';
   const pidGood = 'pay_custom_ok';
   const goodVerify = await api('/api/payment/verify', {
@@ -448,7 +426,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   assert.equal(goodVerify.json.customFitCount, 1);
   assert.equal(goodVerify.json.order.totalAmount, 8748);
 
-  // Replay payment verification does not duplicate CustomFitRecord
   const replayVerify = await api('/api/payment/verify', {
     method: 'POST',
     token: state.customerToken,
@@ -468,7 +445,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   assert.equal(replayVerify.status, 200);
   assert.equal(replayVerify.json.customFitCount, 0);
 
-  // Admin Custom Fit endpoint returns record and allows status progression
   const adminCF = await api('/api/custom-fits/admin', { token: state.adminToken });
   assert.equal(adminCF.status, 200);
   assert.equal(adminCF.json.data.length, 1);
@@ -483,7 +459,6 @@ test('5. Custom Fit Validation, Payment Price/Signature Verification, & Order Is
   assert.equal(patchStatus.status, 200);
   assert.equal(patchStatus.json.data.tailoringStatus, 'In Tailoring');
 
-  // Cross-account order isolation
   const c1Orders = await api('/api/payment/orders/my', { token: state.customerToken });
   const c2Orders = await api('/api/payment/orders/my', { token: state.customer2Token });
   assert.equal(c1Orders.json.data.length, 1);

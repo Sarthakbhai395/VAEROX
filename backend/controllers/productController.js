@@ -3,9 +3,6 @@ const User = require('../models/User');
 const Activity = require('../models/Activity');
 const { uploadToImageKit } = require('../utils/imagekit');
 
-// @desc    Get all products
-// @route   GET /api/products
-// @access  Public
 exports.getProducts = async (req, res, next) => {
   try {
     const products = await Product.find().populate('seller', 'name').lean();
@@ -20,9 +17,6 @@ exports.getProducts = async (req, res, next) => {
   }
 };
 
-// @desc    Get single product
-// @route   GET /api/products/:id
-// @access  Public
 exports.getProduct = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id).populate('seller', 'name').lean();
@@ -66,15 +60,11 @@ const pickProductFields = (body) => {
   return payload;
 };
 
-// @desc    Create new product
-// @route   POST /api/products
-// @access  Private (Sellers and Admins)
 exports.createProduct = async (req, res, next) => {
   try {
     const productData = pickProductFields(req.body);
     productData.seller = req.user.id;
 
-    // Sync image and images fields
     if (productData.images && Array.isArray(productData.images)) {
       productData.image = productData.images.length > 0 ? productData.images[0] : '/uploads/no-photo.jpg';
     } else if (productData.image) {
@@ -82,16 +72,15 @@ exports.createProduct = async (req, res, next) => {
     }
 
     const product = await Product.create(productData);
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: 'CREATE_PRODUCT',
       target: product._id,
       targetType: 'PRODUCT'
     });
-    
-    console.log('Product created:', product); // Debug log
+
+    console.log('Product created:', product);
 
     res.status(201).json({
       success: true,
@@ -102,9 +91,6 @@ exports.createProduct = async (req, res, next) => {
   }
 };
 
-// @desc    Update product
-// @route   PUT /api/products/:id
-// @access  Private (Seller of product or Admin)
 exports.updateProduct = async (req, res, next) => {
   try {
     let product = await Product.findById(req.params.id);
@@ -116,7 +102,6 @@ exports.updateProduct = async (req, res, next) => {
       });
     }
 
-    // Check if user is product seller or admin
     if (product.seller.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
@@ -126,7 +111,6 @@ exports.updateProduct = async (req, res, next) => {
 
     const updateData = pickProductFields(req.body);
 
-    // Sync image and images fields
     if (updateData.images && Array.isArray(updateData.images)) {
       updateData.image = updateData.images.length > 0 ? updateData.images[0] : '/uploads/no-photo.jpg';
     } else if (updateData.image) {
@@ -137,8 +121,7 @@ exports.updateProduct = async (req, res, next) => {
       new: true,
       runValidators: true
     });
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: 'UPDATE_PRODUCT',
@@ -155,9 +138,6 @@ exports.updateProduct = async (req, res, next) => {
   }
 };
 
-// @desc    Delete product
-// @route   DELETE /api/products/:id
-// @access  Private (Seller of product or Admin)
 exports.deleteProduct = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -169,7 +149,6 @@ exports.deleteProduct = async (req, res, next) => {
       });
     }
 
-    // Check if user is product seller or admin
     if (product.seller.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
@@ -177,10 +156,8 @@ exports.deleteProduct = async (req, res, next) => {
       });
     }
 
-    // Use deleteOne() instead of remove() for newer Mongoose versions
     await product.deleteOne();
-    
-    // Log activity
+
     await Activity.create({
       admin: req.user.id,
       action: 'DELETE_PRODUCT',
@@ -197,9 +174,6 @@ exports.deleteProduct = async (req, res, next) => {
   }
 };
 
-// @desc    Upload photo for product
-// @route   PUT /api/products/:id/photo
-// @access  Private (Seller of product or Admin)
 exports.productPhotoUpload = async (req, res, next) => {
   try {
     const product = await Product.findById(req.params.id);
@@ -211,7 +185,6 @@ exports.productPhotoUpload = async (req, res, next) => {
       });
     }
 
-    // Check if user is product seller or admin
     if (product.seller.toString() !== req.user.id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
@@ -219,7 +192,6 @@ exports.productPhotoUpload = async (req, res, next) => {
       });
     }
 
-    // Parse the image layout sent from the frontend
     let images = [];
     if (req.body.images) {
       try {
@@ -229,11 +201,10 @@ exports.productPhotoUpload = async (req, res, next) => {
       }
     }
 
-    // Collect uploaded files from multer (memory storage — buffers)
     const uploadedFiles = req.files || (req.file ? [req.file] : []);
 
     if (uploadedFiles.length > 0) {
-      // Upload each file buffer to ImageKit in parallel
+
       const uploadPromises = uploadedFiles.map((file) =>
         uploadToImageKit(
           file.buffer,
@@ -244,7 +215,6 @@ exports.productPhotoUpload = async (req, res, next) => {
 
       const uploadResults = await Promise.all(uploadPromises);
 
-      // Replace 'file' placeholders in the layout with ImageKit CDN URLs
       let fileIndex = 0;
       images = images.map((img) => {
         if (img === 'file' && fileIndex < uploadResults.length) {
@@ -253,16 +223,13 @@ exports.productPhotoUpload = async (req, res, next) => {
         return img;
       });
 
-      // Append any remaining uploaded files that weren't mapped to placeholders
       while (fileIndex < uploadResults.length) {
         images.push(uploadResults[fileIndex++].url);
       }
     }
 
-    // Clean up empty slots or leftover placeholders
     images = images.filter((img) => img && img !== 'file');
 
-    // Validate that we have at least one image
     if (images.length === 0 && uploadedFiles.length === 0) {
       return res.status(400).json({
         success: false,
@@ -270,7 +237,6 @@ exports.productPhotoUpload = async (req, res, next) => {
       });
     }
 
-    // Primary image is always the first in the array
     const image = images.length > 0 ? images[0] : '/uploads/no-photo.jpg';
 
     const updatedProduct = await Product.findByIdAndUpdate(
@@ -279,7 +245,6 @@ exports.productPhotoUpload = async (req, res, next) => {
       { new: true }
     );
 
-    // Log activity
     await Activity.create({
       admin: req.user.id,
       action: 'UPDATE_PRODUCT',

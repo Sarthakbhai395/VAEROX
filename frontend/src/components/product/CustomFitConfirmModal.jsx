@@ -52,7 +52,7 @@ const CustomFitConfirmModal = ({
           aria-modal="true"
           aria-labelledby="custom-fit-modal-title"
         >
-          {/* Ambient Luxury Gold Radial Aura */}
+
           <div
             className="pointer-events-none fixed inset-0 opacity-40"
             style={{
@@ -78,7 +78,7 @@ const CustomFitConfirmModal = ({
             style={{ transformStyle: 'preserve-3d' }}
             className="relative w-full max-w-xl rounded-3xl bg-gradient-to-b from-[#15130E] via-[#0B0A08] to-[#050505] border-2 border-[#C9A84C]/70 shadow-[0_35px_90px_rgba(0,0,0,0.95),0_0_55px_rgba(201,168,76,0.25)] text-[#E8E0CC] overflow-hidden my-auto"
           >
-            {/* Dynamic 3D Specular Sheen */}
+
             <div
               className="pointer-events-none absolute inset-0 transition-opacity duration-300"
               style={{
@@ -86,11 +86,10 @@ const CustomFitConfirmModal = ({
               }}
             />
 
-            {/* Top Metallic Gold Bevel Strip */}
             <div className="h-1.5 w-full bg-gradient-to-r from-[#9B782B] via-[#FFF5D6] to-[#C9A84C]" />
 
             <div className="relative p-5 sm:p-7 space-y-5">
-              {/* Header */}
+
               <div className="flex items-start gap-4 border-b border-[#26241E] pb-4">
                 <motion.div
                   initial={{ rotateY: -90, scale: 0.7 }}
@@ -122,7 +121,6 @@ const CustomFitConfirmModal = ({
                 </div>
               </div>
 
-              {/* Entered Measurements 3D Layered Summary */}
               <div className="bg-[#0E0D0A] border border-[#26241E] rounded-2xl p-4 shadow-[inset_0_1px_0_rgba(255,245,214,0.06)]">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5">
@@ -151,7 +149,6 @@ const CustomFitConfirmModal = ({
                 </div>
               </div>
 
-              {/* Mandatory Policy Box */}
               <div className="rounded-2xl bg-gradient-to-br from-[#23190B] via-[#171209] to-[#120E08] border border-[#C9A84C]/60 p-4 sm:p-5 shadow-[0_12px_30px_rgba(0,0,0,0.6)]">
                 <div className="flex items-center gap-2 mb-2.5">
                   <ShieldAlert className="w-4 h-4 text-[#C9A84C] flex-shrink-0" />
@@ -169,7 +166,6 @@ const CustomFitConfirmModal = ({
                 </div>
               </div>
 
-              {/* Modal Actions */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <motion.button
                   type="button"

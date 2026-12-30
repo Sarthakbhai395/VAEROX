@@ -6,7 +6,7 @@ import { heroBannerService } from '../../../services/heroBannerService'
 export const HeroBannerManager = () => {
   const [banners, setBanners] = useState([])
   const [showAddForm, setShowAddForm] = useState(false)
-  const [imageUploadMode, setImageUploadMode] = useState('file') // 'file' or 'url'
+  const [imageUploadMode, setImageUploadMode] = useState('file')
   const [previewUrl, setPreviewUrl] = useState('')
   const [newSlide, setNewSlide] = useState({
     image: '',
@@ -27,7 +27,6 @@ export const HeroBannerManager = () => {
     loadBanners()
   }, [])
 
-  // Handle local PC file upload
   const handleFileChange = (e) => {
     const file = e.target.files[0]
     if (!file) return
@@ -37,7 +36,6 @@ export const HeroBannerManager = () => {
       return
     }
 
-    // Check size limit (5MB warning / auto resize hint)
     if (file.size > 8 * 1024 * 1024) {
       setErrorMsg('Image size is too large. Please select an image under 8MB.')
       return
@@ -140,7 +138,6 @@ export const HeroBannerManager = () => {
         </div>
       )}
 
-      {/* Add New Slide Form */}
       {showAddForm && (
         <motion.form
           initial={{ opacity: 0, height: 0 }}
@@ -157,7 +154,6 @@ export const HeroBannerManager = () => {
             </span>
           </div>
 
-          {/* Upload Image Section */}
           <div className="bg-black/60 border border-[#26241E] p-4 rounded-xl space-y-3">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-bold text-[#FFF5D6] uppercase tracking-wider">
@@ -224,7 +220,6 @@ export const HeroBannerManager = () => {
               </div>
             )}
 
-            {/* Image Preview */}
             {(previewUrl || newSlide.image) && (
               <div className="mt-3 relative rounded-xl overflow-hidden border border-[#C9A84C]/40 max-h-48 flex items-center justify-center bg-black">
                 <img
@@ -314,7 +309,6 @@ export const HeroBannerManager = () => {
         </motion.form>
       )}
 
-      {/* List of Active & Inactive Hero Banners */}
       <div className="space-y-4">
         {banners.map((banner) => (
           <div

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { authAPI } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 
-// Helper to ensure error is always a string (prevents React Error #31)
 const normalizeError = (err) => {
   if (!err) return 'An unknown error occurred'
   if (typeof err === 'string') return err
@@ -19,12 +18,12 @@ export const useAuthHook = () => {
   const handleLogin = async (email, password, role) => {
     setLoading(true)
     setError(null)
-    
+
     try {
       const response = await authAPI.login(email, password, role)
-      
+
       if (response.success) {
-        // The API returns { token, data } structure, so we need to pass data and token to login
+
         login(response.data, response.token)
         return { success: true, data: response.data }
       } else {
@@ -44,12 +43,12 @@ export const useAuthHook = () => {
   const handleRegister = async (name, email, password, role) => {
     setLoading(true)
     setError(null)
-    
+
     try {
       const response = await authAPI.register(name, email, password, role)
-      
+
       if (response.success) {
-        // The API returns { token, data } structure, so we need to pass data and token to login
+
         login(response.data, response.token)
         return { success: true }
       } else {

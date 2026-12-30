@@ -1,5 +1,3 @@
-// Service for managing Admin-controlled UGC Video Reels
-
 const INITIAL_UGC_VIDEOS = [
   {
     id: 'ugc-1',

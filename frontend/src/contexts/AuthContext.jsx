@@ -51,7 +51,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(initialAuth.user)
   const [isAuthenticated, setIsAuthenticated] = useState(initialAuth.isAuthenticated)
 
-  // Listen for centralized 401 token expiration events
   useEffect(() => {
     const handleAuthExpired = () => {
       setUser(null)
@@ -66,8 +65,7 @@ export const AuthProvider = ({ children }) => {
     setUser(cleanUser)
     setIsAuthenticated(true)
     resetRateLimit('login_attempt')
-    
-    // Save to localStorage safely
+
     safeStorage.setItem('user', cleanUser)
     localStorage.setItem('isAuthenticated', 'true')
     localStorage.setItem('token', token)
@@ -76,18 +74,17 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null)
     setIsAuthenticated(false)
-    // Remove from localStorage
+
     safeStorage.removeItem('user')
     localStorage.removeItem('isAuthenticated')
     localStorage.removeItem('token')
   }
 
-  // Function to check if user is authenticated
   const checkAuthStatus = () => {
     const savedUser = localStorage.getItem('user')
     const savedAuthState = localStorage.getItem('isAuthenticated')
     const savedToken = localStorage.getItem('token')
-    
+
     return savedUser && savedAuthState === 'true' && savedToken
   }
 

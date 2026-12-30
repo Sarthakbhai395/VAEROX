@@ -15,7 +15,6 @@ const Login = () => {
   const [attemptCount, setAttemptCount] = useState(0)
   const [lockoutTimer, setLockoutTimer] = useState(0)
 
-  // Countdown effect for rate-limit lockout
   React.useEffect(() => {
     let interval = null
     if (lockoutTimer > 0) {
@@ -28,7 +27,6 @@ const Login = () => {
     return () => clearInterval(interval)
   }, [lockoutTimer, attemptCount])
 
-  // Automatically select admin role if email is admin@gmail.com or owner email
   React.useEffect(() => {
     const norm = email.trim().toLowerCase()
     if (norm === 'admin@gmail.com' || norm === 'sarthakbhatnagar2005@gmail.com') {
@@ -45,7 +43,6 @@ const Login = () => {
       return
     }
 
-    // Strict Email Format Checking
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
     if (!emailRegex.test(email.trim())) {
       setValidationError('Please enter a valid email address (e.g. user@gmail.com).')
@@ -56,8 +53,7 @@ const Login = () => {
       setValidationError('Please enter your password.')
       return
     }
-    
-    // Determine effective login role
+
     let activeRole = role
     const normalizedEmail = email.trim().toLowerCase()
     if (normalizedEmail === 'admin@gmail.com' || normalizedEmail === 'sarthakbhatnagar2005@gmail.com') {
@@ -65,7 +61,7 @@ const Login = () => {
     }
 
     const result = await handleLogin(email.trim(), password, activeRole)
-    
+
     if (result.success) {
       setAttemptCount(0)
       const userRole = result.data?.role || activeRole
@@ -93,7 +89,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen bg-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 text-[#E8E0CC]">
-      <motion.div 
+      <motion.div
         className="max-w-md w-full space-y-8 bg-[#0A0A0A] p-10 rounded-2xl shadow-2xl border border-[#26241E]"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -117,9 +113,9 @@ const Login = () => {
             High Luxury Experience
           </p>
         </motion.div>
-        
+
         {redirectMessage && (
-          <motion.div 
+          <motion.div
             className="bg-[#C9A84C]/10 border border-[#C9A84C]/40 text-[#FFF5D6] px-4 py-3 rounded-xl text-sm"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -129,9 +125,9 @@ const Login = () => {
             <span className="block sm:inline">{redirectMessage}</span>
           </motion.div>
         )}
-        
+
         {error && (
-          <motion.div 
+          <motion.div
             className="bg-red-950/30 border border-red-500/40 text-red-300 px-4 py-3 rounded-xl text-sm font-semibold"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -141,9 +137,9 @@ const Login = () => {
             <span className="block sm:inline">{error}</span>
           </motion.div>
         )}
-        
+
         {validationError && (
-          <motion.div 
+          <motion.div
             className="bg-red-950/50 border border-red-500/60 text-red-200 px-4 py-3 rounded-xl text-sm font-semibold"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -153,9 +149,9 @@ const Login = () => {
             <span className="block sm:inline">{validationError}</span>
           </motion.div>
         )}
-        
-        <motion.form 
-          className="mt-8 space-y-6" 
+
+        <motion.form
+          className="mt-8 space-y-6"
           onSubmit={handleSubmit}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -178,7 +174,7 @@ const Login = () => {
                 placeholder="Enter your email"
               />
             </div>
-            
+
             <div>
               <label htmlFor="password" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1">
                 Password
@@ -195,7 +191,7 @@ const Login = () => {
                 placeholder="Enter your password"
               />
             </div>
-            
+
             <div>
               <label htmlFor="role" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1">
                 Login as
@@ -254,8 +250,8 @@ const Login = () => {
             </motion.button>
           </div>
         </motion.form>
-        
-        <motion.div 
+
+        <motion.div
           className="text-center"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

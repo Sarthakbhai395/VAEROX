@@ -33,12 +33,12 @@ const INTRO_DURATION_MS = 5000;
 const FLIP_INTERVAL_MS = 420;
 
 const IntroLoader = ({ onComplete }) => {
-  // Always show on every page load / refresh
+
   const [isVisible, setIsVisible] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    // Preload all montage images immediately so flips never stall on network
+
     MARVEL_PAGES.forEach((page) => {
       const img = new Image();
       img.src = page.src;
@@ -82,7 +82,7 @@ const IntroLoader = ({ onComplete }) => {
           style={{ willChange: 'opacity, transform' }}
           className="fixed inset-0 z-[99999] flex items-center justify-center bg-black overflow-hidden select-none"
         >
-          {/* Skip Intro Button */}
+
           <button
             type="button"
             onClick={handleSkip}
@@ -91,10 +91,8 @@ const IntroLoader = ({ onComplete }) => {
             Skip Intro ✕
           </button>
 
-          {/* Ambient Luxury Spotlight */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(201,168,76,0.22)_0%,_rgba(15,12,8,0.92)_55%,_#000000_100%)] pointer-events-none" />
 
-          {/* 3D Marvel-Style Paper Flip Deck */}
           <div
             className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
             style={{ perspective: '1400px' }}
@@ -106,7 +104,6 @@ const IntroLoader = ({ onComplete }) => {
                 const isJustFlipped = offset === MARVEL_PAGES.length - 1;
                 const isNext = offset === 1;
 
-                // Only animate the front-most 3 cards for 60fps performance
                 if (!isCurrent && !isJustFlipped && !isNext) return null;
 
                 return (
@@ -136,7 +133,7 @@ const IntroLoader = ({ onComplete }) => {
                       alt={page.caption}
                       className="w-full h-full object-cover object-center contrast-125 brightness-75"
                     />
-                    {/* Paper Page Highlight & Vignette */}
+
                     <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/75" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/70" />
                     <span className="absolute bottom-5 left-6 text-[10px] font-bold tracking-[0.35em] text-[#C9A84C]/80 uppercase font-sans">
@@ -148,10 +145,8 @@ const IntroLoader = ({ onComplete }) => {
             </div>
           </div>
 
-          {/* Cinematic Horizontal Vignette */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/20 to-black/90 pointer-events-none" />
 
-          {/* Center Brand Reveal */}
           <div className="relative z-50 flex flex-col items-center text-center px-4 max-w-4xl">
             <motion.div
               initial={{ scale: 0.65, opacity: 0, rotate: -12 }}
@@ -196,7 +191,6 @@ const IntroLoader = ({ onComplete }) => {
               </span>
             </motion.div>
 
-            {/* Smooth 5s Progress Bar */}
             <div className="mt-7 w-44 sm:w-56 h-[2px] bg-[#26241E] rounded-full overflow-hidden">
               <motion.div
                 initial={{ scaleX: 0 }}

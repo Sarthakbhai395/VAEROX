@@ -24,11 +24,6 @@ const Products = () => {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Selection states:
-  // selectedMode: null | 'premium' (VAEROX Premium)
-  // selectedGender: null | 'men' | 'women'
-  // selectedTier: null | 'standard' | 'luxury'
-  // selectedRole: 'ALL' | 'CEO' | 'TEACHER' | 'MANAGER' | etc.
   const [selectedMode, setSelectedMode] = useState(null)
   const [selectedGender, setSelectedGender] = useState(null)
   const [selectedTier, setSelectedTier] = useState(null)
@@ -48,7 +43,6 @@ const Products = () => {
     return () => window.removeEventListener('vaerox_site_assets_updated', handleAssetsUpdate)
   }, [])
 
-  // Sync component states with URL search parameters
   useEffect(() => {
     const urlParams = new URLSearchParams(location.search)
     const modeParam = urlParams.get('mode')
@@ -137,7 +131,6 @@ const Products = () => {
     }
   }
 
-  // Strict Product Filtering Logic based on selected mode, gender, tier & role
   const filteredProducts = products.filter((product) => {
     const prodCat = (product.category || '').toLowerCase()
     const prodName = (product.name || '').toLowerCase()
@@ -146,7 +139,6 @@ const Products = () => {
     const prodTier = (product.tier || '').toLowerCase()
     const prodGender = (product.gender || '').toLowerCase()
 
-    // VAEROX PREMIUM MODE
     if (selectedMode === 'premium') {
       let genderMatch = true
       if (selectedGender === 'men') {
@@ -191,7 +183,6 @@ const Products = () => {
     return 0
   })
 
-  // Handlers
   const handleSelectPremiumMode = () => {
     setSelectedMode('premium')
     setSelectedGender(null)
@@ -259,8 +250,6 @@ const Products = () => {
     )
   }
 
-  // Catalogue View is active when:
-  // - VAEROX Premium Mode with Tier and Gender selected
   const isPremiumCatalogueView = selectedMode === 'premium' && selectedTier !== null && selectedGender !== null
   const isLuxuryView = isPremiumCatalogueView && selectedTier === 'luxury'
   const showCatalogueView = isPremiumCatalogueView
@@ -270,7 +259,6 @@ const Products = () => {
       <div className="w-full">
         <AnimatePresence mode="wait">
 
-          {/* ════════════ STEP 0: INITIAL MAIN ENTRY CARD (VAEROX PREMIUM) ════════════ */}
           {!selectedMode && (
             <motion.div
               key="step-initial"
@@ -320,7 +308,7 @@ const Products = () => {
                   transition={{ delay: 0.45, duration: 0.7 }}
                   className="max-w-3xl mx-auto mb-16"
                 >
-                  {/* CARD: VAEROX PREMIUM */}
+
                   <motion.div
                     whileHover={{ y: -8, scale: 1.015 }}
                     whileTap={{ scale: 0.985 }}
@@ -376,7 +364,6 @@ const Products = () => {
             </motion.div>
           )}
 
-          {/* ════════════ STEP 2: VAEROX PREMIUM TIER SELECTION (STANDARD vs LUXURY) ════════════ */}
           {selectedMode === 'premium' && selectedTier === null && (
             <motion.div
               key="step-premium-tier"
@@ -405,7 +392,7 @@ const Products = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-                  {/* CARD 1: VAEROX STANDARD */}
+
                   <motion.div
                     whileHover={{ y: -8, scale: 1.015 }}
                     whileTap={{ scale: 0.985 }}
@@ -436,7 +423,6 @@ const Products = () => {
                     </div>
                   </motion.div>
 
-                  {/* CARD 2: VAEROX LUXURY */}
                   <motion.div
                     whileHover={{ y: -8, scale: 1.015 }}
                     whileTap={{ scale: 0.985 }}
@@ -471,7 +457,6 @@ const Products = () => {
             </motion.div>
           )}
 
-          {/* ════════════ STEP 3: VAEROX PREMIUM GENDER SELECTION (MEN'S vs WOMEN'S) ════════════ */}
           {selectedMode === 'premium' && selectedTier !== null && selectedGender === null && (
             <motion.div
               key="step-premium-gender"
@@ -500,7 +485,7 @@ const Products = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                  {/* Men's Wear */}
+
                   <motion.div
                     whileHover={{ y: -6, scale: 1.015 }}
                     whileTap={{ scale: 0.985 }}
@@ -528,7 +513,6 @@ const Products = () => {
                     </div>
                   </motion.div>
 
-                  {/* Women's Wear */}
                   <motion.div
                     whileHover={{ y: -6, scale: 1.015 }}
                     whileTap={{ scale: 0.985 }}
@@ -560,7 +544,6 @@ const Products = () => {
             </motion.div>
           )}
 
-          {/* ════════════ STEP 4: CATALOGUE VIEW (VAEROX PREMIUM) ════════════ */}
           {showCatalogueView && (
             <motion.div
               key="step-catalogue"
@@ -571,7 +554,7 @@ const Products = () => {
               className="py-6 px-3 sm:px-6"
             >
               <div className="max-w-7xl mx-auto">
-                {/* Top Control Bar */}
+
                 <div className="mb-6 flex flex-wrap justify-between items-center gap-4 bg-gradient-to-r from-[#0D0C0A] via-[#14120D] to-[#0A0A0A] p-4 sm:p-5 rounded-2xl border border-[#C9A84C]/40 shadow-xl">
                   <div className="flex items-center gap-3">
                     <motion.button
@@ -589,7 +572,6 @@ const Products = () => {
                     </span>
                   </div>
 
-                  {/* Top Bar Sort Dropdown & Search (Always available) */}
                   <div className="flex items-center gap-3 flex-wrap">
                     <div className="relative">
                       <Search className="w-3.5 h-3.5 text-[#C9A84C] absolute left-3 top-2.5 pointer-events-none" />
@@ -614,7 +596,6 @@ const Products = () => {
                       <option value="newest">Newest First</option>
                     </select>
 
-                    {/* Mobile Sidebar Filter Button (ONLY VISIBLE ON VAEROX LUXURY) */}
                     {isLuxuryView && (
                       <button
                         onClick={() => setIsFilterSidebarOpen(!isFilterSidebarOpen)}
@@ -627,17 +608,15 @@ const Products = () => {
                   </div>
                 </div>
 
-                {/* ═══ MAIN LAYOUT: FULL WIDTH FOR STANDARD, WITH SIDEBAR ONLY FOR LUXURY ═══ */}
                 <div className={`flex flex-col ${isLuxuryView ? 'lg:flex-row' : ''} gap-6 md:gap-8 items-start relative`}>
 
-                  {/* PRODUCTS GRID */}
                   <div className="flex-1 w-full order-2 lg:order-1 min-h-[500px]">
                     {sortedProducts.length > 0 ? (
                       <div className={`grid grid-cols-1 sm:grid-cols-2 ${isLuxuryView ? 'xl:grid-cols-3' : 'lg:grid-cols-3 xl:grid-cols-4'} gap-4 md:gap-5`}>
                         {sortedProducts.map((product, idx) => (
-                          <ProductCard 
-                            key={product._id || product.id} 
-                            product={product} 
+                          <ProductCard
+                            key={product._id || product.id}
+                            product={product}
                             index={idx}
                             priority={idx === 0}
                           />
@@ -659,7 +638,6 @@ const Products = () => {
                     )}
                   </div>
 
-                  {/* ═══ SIDEBAR: ONLY PRESENT IN VAEROX LUXURY PRODUCT PAGE! ═══ */}
                   {isLuxuryView && (
                     <motion.aside
                       initial={{ opacity: 0, x: 20 }}
@@ -687,7 +665,6 @@ const Products = () => {
                         )}
                       </div>
 
-                      {/* LOOK-ALIKE OUTFIT ROLE SELECTION LIST (MANAGED BY ADMIN) */}
                       <div className="space-y-1.5 relative z-10 max-h-[70vh] overflow-y-auto custom-scrollbar pr-1">
                         {ROLES_LIST.map((role) => {
                           const isSelected = selectedRole === role

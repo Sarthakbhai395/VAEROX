@@ -14,8 +14,8 @@ const getDeterministicRating = (productId) => {
   for (let i = 0; i < productId.length; i++) {
     hash = productId.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const rating = 4.0 + (Math.abs(hash % 10) / 10); // Between 4.0 and 5.0
-  const reviews = 50 + (Math.abs(hash) % 950);     // Between 50 and 1000
+  const rating = 4.0 + (Math.abs(hash % 10) / 10);
+  const reviews = 50 + (Math.abs(hash) % 950);
   return { rating: parseFloat(rating.toFixed(1)), reviews };
 };
 
@@ -33,7 +33,7 @@ export const ProductCard = ({
   const navigate = useNavigate()
   const { addToCart, isInCart } = useCart()
   const { addToWishlist, isInWishlist } = useWishlist()
-  // eslint-disable-next-line no-unused-vars
+
   const { addModalNotification } = useNotification()
   const { user } = useAuth()
   const [isAdding, setIsAdding] = useState(false)
@@ -53,7 +53,6 @@ export const ProductCard = ({
   const isSellerOrAdmin = user && (user.role === 'admin' || user.role === 'seller');
   const productInCart = isInCart(id);
 
-  /* ── Handlers ── */
   const buildProduct = () => ({
     _id: id,
     id,
@@ -73,7 +72,7 @@ export const ProductCard = ({
     try {
       await addToCart(buildProduct())
     } catch (err) {
-      // Handled by context
+
     } finally {
       setIsAdding(false)
     }
@@ -89,14 +88,13 @@ export const ProductCard = ({
     navigate(`/product/${id}`)
   }
 
-  /* ── Render ── */
   return (
     <motion.div
       className="bg-[#0A0A0A] rounded-2xl border border-[#26241E] shadow-2xl hover:border-[#C9A84C]/60 overflow-hidden h-44 sm:h-48 flex flex-row transition-all duration-300 group relative w-full text-[#E8E0CC]"
       whileHover={{ y: -3 }}
       transition={{ type: "spring", stiffness: 300, damping: 20 }}
     >
-      {/* 50% Left Image Area with smooth vertical edge gradient blend */}
+
       <div className="relative w-1/2 h-full bg-[#050505] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer" onClick={handleNavigate}>
         {!imageUrl || imageError ? (
           <div className="w-full h-full flex flex-col items-center justify-center bg-[#050505] p-4">
@@ -120,17 +118,14 @@ export const ProductCard = ({
           />
         )}
 
-        {/* Soft edge gradient overlay for butter-smooth transition to details side */}
         <div className="absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-[#0A0A0A] pointer-events-none z-10" />
 
-        {/* Discount Badge */}
         {actualDiscount > 0 && (
           <span className="absolute top-2.5 left-2.5 bg-[#C9A84C] text-black text-[8.5px] font-extrabold px-2 py-0.5 rounded-full shadow-md z-20 uppercase tracking-wider">
             -{actualDiscount}%
           </span>
         )}
 
-        {/* Wishlist Heart */}
         <motion.button
           onClick={handleAddToWishlist}
           className={`absolute top-2.5 right-3 w-7 h-7 flex items-center justify-center rounded-full shadow-md transition-all duration-300 z-20 ${isInWishlist(id)
@@ -157,15 +152,13 @@ export const ProductCard = ({
         </motion.button>
       </div>
 
-      {/* 50% Right Details Area */}
       <div className="w-1/2 h-full p-3.5 flex flex-col justify-between bg-[#0A0A0A] overflow-hidden">
         <div>
-          {/* Category */}
+
           <span className="text-[8.5px] sm:text-[9.5px] font-bold text-[#C9A84C] uppercase tracking-widest mb-1 block truncate">
             {category || 'Category'}
           </span>
 
-          {/* Title */}
           <div className="mb-1">
             <h3
               onClick={handleNavigate}
@@ -175,7 +168,6 @@ export const ProductCard = ({
             </h3>
           </div>
 
-          {/* Rating Row */}
           <div className="flex items-center gap-1">
             <div className="flex items-center gap-0.5 text-[#C9A84C]">
               {[...Array(5)].map((_, i) => (
@@ -193,7 +185,6 @@ export const ProductCard = ({
           </div>
         </div>
 
-        {/* Price & Action Row */}
         <div className="pt-2 border-t border-[#26241E]/40 flex items-center justify-between gap-2">
           <div className="flex flex-col">
             <span className="font-bold text-xs sm:text-sm text-[#C9A84C] leading-none">{formatCurrency(price)}</span>
@@ -202,7 +193,6 @@ export const ProductCard = ({
             )}
           </div>
 
-          {/* Add to Cart */}
           <div className="flex flex-col">
             {!isSellerOrAdmin && (
               <motion.button

@@ -26,8 +26,7 @@ const productSchema = new mongoose.Schema({
   category: {
     type: String,
     required: [true, 'Please add a category']
-    // Removed strict enum to support dynamic VÆROX categories like 
-    // standard-men, standard-women, premium-men-CEO, etc.
+
   },
   tier: {
     type: String,
@@ -62,7 +61,6 @@ const productSchema = new mongoose.Schema({
   }
 });
 
-// Calculate discounted price before saving
 productSchema.virtual('discountedPrice').get(function() {
   if (this.discount > 0) {
     return this.price * (1 - this.discount / 100);
@@ -70,7 +68,6 @@ productSchema.virtual('discountedPrice').get(function() {
   return this.price;
 });
 
-// Ensure virtual fields are serialized
 productSchema.set('toJSON', {
   virtuals: true
 });

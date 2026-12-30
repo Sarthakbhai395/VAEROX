@@ -11,18 +11,12 @@ const {
 
 const Product = require('../models/Product');
 
-// Include other resource routers
-// const reviewRouter = require('./reviews');
-
 const router = express.Router();
 
-// Protect and authorize middleware
 const { protect, authorize } = require('../middleware/auth');
 
-// Use memory storage so file buffers are available for ImageKit cloud upload
 const storage = multer.memoryStorage();
 
-// File filter to ensure only images are uploaded
 const fileFilter = (req, file, cb) => {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
@@ -31,17 +25,13 @@ const fileFilter = (req, file, cb) => {
   }
 };
 
-// Multer setup for file uploads (memory-based for cloud upload)
-const upload = multer({ 
+const upload = multer({
   storage,
   limits: {
-    fileSize: parseInt(process.env.MAX_FILE_UPLOAD) || 1000000 // 1MB default
+    fileSize: parseInt(process.env.MAX_FILE_UPLOAD) || 1000000
   },
   fileFilter
 });
-
-// Re-route into other resource routers
-// router.use('/:productId/reviews', reviewRouter);
 
 router.route('/')
   .get(getProducts)

@@ -10,9 +10,6 @@ const escapeHtml = (value) => {
     .replace(/'/g, '&#39;');
 };
 
-/**
- * Creates and returns a configured Nodemailer transporter using SMTP credentials from .env
- */
 const createTransporter = () => {
   const safeHost = process.env.SMTP_HOST || 'smtp.gmail.com';
   const safePort = parseInt(process.env.SMTP_PORT, 10) || 587;
@@ -42,23 +39,16 @@ const createTransporter = () => {
   });
 };
 
-/**
- * Clean from email for strict envelope compliance
- */
 const getCleanFromEmail = () => {
   const rawFrom = (process.env.SMTP_FROM_EMAIL || process.env.SMTP_EMAIL || '').trim();
   const emailMatch = rawFrom.match(/<([^>]+)>/);
   return emailMatch ? emailMatch[1].trim() : rawFrom.replace(/["']/g, '').trim();
 };
 
-/**
- * Generates rich HTML email template for VÆROX purchase receipt
- */
 const generateInvoiceHtml = (order) => {
   const { id, paymentId, date, user, items, subtotal: rawSubtotal, tax: rawTax, totalAmount: rawTotalAmount } = order;
   const formattedDate = date ? new Date(date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-  // Compute exact financial numbers
   let calculatedSubtotal = 0;
   const itemsHtml = (items || []).map((item) => {
     const itemPrice = Number(item.price || 0);
@@ -67,7 +57,7 @@ const generateInvoiceHtml = (order) => {
     calculatedSubtotal += itemTotal;
 
     const sizeBadge = item.size ? `<span style="display: inline-block; background: #1C1A14; color: #C9A84C; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid #C9A84C; text-transform: uppercase; font-family: 'Bodoni Moda', Georgia, serif;">SIZE: ${escapeHtml(item.size)}</span>` : '';
-    
+
     let customFit = '';
     if (item.customMeasurements) {
       const m = item.customMeasurements;
@@ -96,7 +86,6 @@ const generateInvoiceHtml = (order) => {
   const finalTax = rawTax != null && !isNaN(rawTax) ? Number(rawTax) : 0;
   const finalTotalAmount = rawTotalAmount != null && !isNaN(rawTotalAmount) ? Number(rawTotalAmount) : Number((finalSubtotal + finalTax).toFixed(2));
 
-  // Delivery Address formatting
   const userAddr = user?.address ? user.address.trim() : '';
   const userCity = user?.city ? user.city.trim() : '';
   const userState = user?.state ? user.state.trim() : '';
@@ -120,7 +109,7 @@ const generateInvoiceHtml = (order) => {
     </head>
     <body style="background-color: #000000; color: #E8E0CC; font-family: 'Bodoni Moda', Georgia, 'Times New Roman', serif; margin: 0; padding: 20px 10px;">
       <div style="max-width: 620px; margin: 0 auto; background: #0A0A0A; border: 1.5px solid #C9A84C; border-radius: 24px; overflow: hidden; box-shadow: 0 0 50px rgba(201, 168, 76, 0.25); font-family: 'Bodoni Moda', Georgia, serif;">
-        
+
         <!-- Header Banner -->
         <div style="background: linear-gradient(180deg, #181611 0%, #0A0A0A 100%); padding: 36px 24px 24px 24px; text-align: center; border-bottom: 1px solid #26241E;">
           <h1 style="color: #C9A84C; font-family: 'Bodoni Moda', Georgia, serif; letter-spacing: 4px; margin: 0; font-size: 24px; text-transform: uppercase; font-weight: 800;">VÆROX SMART LIVING</h1>
@@ -232,9 +221,6 @@ const generateInvoiceHtml = (order) => {
   `;
 };
 
-/**
- * Sends order invoice email to the recipient customer email address
- */
 const sendInvoiceEmail = async (orderData) => {
   try {
     const recipientEmail = orderData?.user?.email;
@@ -259,7 +245,6 @@ const sendInvoiceEmail = async (orderData) => {
       html: htmlContent
     };
 
-    // Primary attempt using configured SMTP
     const transporter = createTransporter();
     try {
       await transporter.verify();
@@ -270,7 +255,6 @@ const sendInvoiceEmail = async (orderData) => {
     } catch (primaryErr) {
       console.warn(`[PRIMARY SMTP FAILED] ${primaryErr.message}. Attempting Gmail fallback...`);
 
-      // Fallback: If user has configured Gmail App Password in SMTP_PASSWORD
       if (process.env.SMTP_PASSWORD && process.env.SMTP_EMAIL) {
         try {
           const gmailTransporter = nodemailer.createTransport({
@@ -288,10 +272,10 @@ const sendInvoiceEmail = async (orderData) => {
         }
       }
 
-      return { 
-        success: false, 
+      return {
+        success: false,
         error: primaryErr.message,
-        note: 'SMTP provider requires domain verification or Gmail App Password.' 
+        note: 'SMTP provider requires domain verification or Gmail App Password.'
       };
     }
   } catch (err) {

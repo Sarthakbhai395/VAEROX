@@ -13,10 +13,6 @@ const REQUIRED_MEASUREMENT_FIELDS = [
 
 const VALID_FIT_PREFERENCES = ['Slim Fit', 'Tailored Fit', 'Relaxed Fit'];
 
-/**
- * Validates custom-fit measurement object.
- * Returns { valid: boolean, error?: string, normalized?: object }
- */
 const validateCustomMeasurements = (rawMeasurements, options = { requireConfirmed: true }) => {
   if (!rawMeasurements || typeof rawMeasurements !== 'object') {
     return { valid: false, error: 'Custom fit measurements are required.' };
@@ -50,7 +46,6 @@ const validateCustomMeasurements = (rawMeasurements, options = { requireConfirme
     return { valid: false, error: 'Fit preference is required.' };
   }
 
-  // Normalize legacy 'Tailored' value if ever encountered, otherwise accept valid preference
   normalized.fitPreference = fitPref === 'Tailored' ? 'Tailored Fit' : fitPref;
 
   const isConfirmed = rawMeasurements.confirmed === true;

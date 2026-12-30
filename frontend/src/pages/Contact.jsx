@@ -19,8 +19,6 @@ const Contact = () => {
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  // Keep guest users able to view concierge contact details; require login only when submitting
-
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -37,11 +35,11 @@ const Contact = () => {
     setIsSubmitting(true)
     setSubmitError('')
     setSubmitSuccess(false)
-    
+
     try {
       const token = localStorage.getItem('token')
       const response = await contactAPI.sendMessage(formData, token)
-      
+
       if (response.success) {
         setSubmitSuccess(true)
         setFormData({
@@ -50,7 +48,7 @@ const Contact = () => {
           subject: '',
           message: ''
         })
-        
+
         setTimeout(() => {
           setSubmitSuccess(false)
         }, 5000)
@@ -71,7 +69,7 @@ const Contact = () => {
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC] py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header Section */}
+
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -83,7 +81,7 @@ const Contact = () => {
               VÆROX Concierge Support
             </div>
           </div>
-          
+
           <h1 className="text-4xl md:text-6xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] mb-4">
             Get In Touch
           </h1>
@@ -92,9 +90,8 @@ const Contact = () => {
           </p>
         </motion.div>
 
-        {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Contact Information - Left Side */}
+
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
@@ -104,9 +101,9 @@ const Contact = () => {
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-8 lg:p-10 text-[#E8E0CC] h-full relative overflow-hidden">
               <h2 className="text-2xl font-serif font-bold text-[#FFF5D6] mb-3">Contact Information</h2>
               <p className="text-[#A39E93] mb-8 text-sm">Fill out the form and our team will get back to you within 24 hours.</p>
-              
+
               <div className="space-y-6">
-                {/* Phone */}
+
                 <div className="flex items-start">
                   <div className="bg-[#121212] border border-[#26241E] p-3.5 rounded-2xl mr-4 text-[#C9A84C] flex-shrink-0">
                     <Phone size={20} />
@@ -116,8 +113,7 @@ const Contact = () => {
                     <p className="text-xs text-[#A39E93]">+91 98765 43210</p>
                   </div>
                 </div>
-                
-                {/* Email */}
+
                 <div className="flex items-start">
                   <div className="bg-[#121212] border border-[#26241E] p-3.5 rounded-2xl mr-4 text-[#C9A84C] flex-shrink-0">
                     <Mail size={20} />
@@ -127,8 +123,7 @@ const Contact = () => {
                     <p className="text-xs text-[#A39E93]">support@vaerox-akariomart.com</p>
                   </div>
                 </div>
-                
-                {/* Address */}
+
                 <div className="flex items-start">
                   <div className="bg-[#121212] border border-[#26241E] p-3.5 rounded-2xl mr-4 text-[#C9A84C] flex-shrink-0">
                     <MapPin size={20} />
@@ -139,8 +134,7 @@ const Contact = () => {
                     <p className="text-xs text-[#A39E93]">Mumbai, Maharashtra 400001, India</p>
                   </div>
                 </div>
-                
-                {/* Business Hours */}
+
                 <div className="flex items-start">
                   <div className="bg-[#121212] border border-[#26241E] p-3.5 rounded-2xl mr-4 text-[#C9A84C] flex-shrink-0">
                     <Clock size={20} />
@@ -154,8 +148,7 @@ const Contact = () => {
               </div>
             </div>
           </motion.div>
-          
-          {/* Contact Form - Right Side */}
+
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
@@ -165,19 +158,19 @@ const Contact = () => {
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-8 lg:p-12 relative overflow-hidden">
               <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#FFF5D6] mb-3">Send us a Message</h2>
               <p className="text-[#A39E93] text-sm mb-8">We respond promptly to all concierge inquiries</p>
-              
+
               {submitSuccess && (
                 <div className="mb-6 bg-[#C9A84C]/15 border border-[#C9A84C] text-[#FFF5D6] px-6 py-4 rounded-xl shadow-lg text-xs sm:text-sm font-semibold">
                   Thank you for your message! Your query has been submitted. You can track its status and read admin replies anytime under <span className="text-[#C9A84C] font-bold">"My Queries"</span> in your Dashboard.
                 </div>
               )}
-              
+
               {submitError && (
                 <div className="mb-6 bg-rose-950/40 border border-rose-500 text-rose-300 px-6 py-4 rounded-xl shadow-lg text-xs sm:text-sm font-semibold">
                   {submitError}
                 </div>
               )}
-              
+
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label htmlFor="name" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-2">
@@ -194,7 +187,7 @@ const Contact = () => {
                     placeholder="Enter your name"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="email" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-2">
                     Email Address *
@@ -210,7 +203,7 @@ const Contact = () => {
                     placeholder="your@email.com"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="subject" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-2">
                     Subject *
@@ -226,7 +219,7 @@ const Contact = () => {
                     placeholder="How can we assist you?"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="message" className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-2">
                     Your Message *
@@ -242,7 +235,7 @@ const Contact = () => {
                     placeholder="Type your message here..."
                   ></textarea>
                 </div>
-                
+
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}

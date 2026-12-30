@@ -4,7 +4,6 @@ const getApiBaseUrl = () => {
     return envUrl.trim();
   }
 
-  // In browser runtime, check if running on localhost vs production deployment
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
@@ -20,26 +19,23 @@ const getApiBaseUrl = () => {
 const rawBaseUrl = getApiBaseUrl();
 const API_BASE_URL = rawBaseUrl.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
-// Simple in-memory cache and in-flight GET request deduplication
 const apiCache = new Map()
 const inFlightGetRequests = new Map()
-const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
+const CACHE_DURATION = 5 * 60 * 1000
 
 import { getSecurityHeaders } from '../utils/security';
 
-// Helper function to make API requests
 const apiRequest = async (url, options = {}) => {
   const method = (options.method || 'GET').toUpperCase();
   const cacheKey = `${method}:${url}`;
 
-  // Deduplicate concurrent identical GET requests (e.g. StrictMode double-mounts)
   if (method === 'GET' && !options.signal && inFlightGetRequests.has(cacheKey)) {
     return inFlightGetRequests.get(cacheKey);
   }
 
   const executeRequest = async () => {
   try {
-    // Bypassing cache for mutations, user-scoped endpoints, admin requests, or when explicitly requested
+
     const isUserScoped =
       url.includes('/admin') ||
       url.includes('/activities') ||
@@ -50,15 +46,12 @@ const apiRequest = async (url, options = {}) => {
       url.includes('/auth/');
     const bypassCache = options.bypassCache || isUserScoped || method !== 'GET';
 
-    // Check if we have a cached response
     const cached = apiCache.get(cacheKey)
 
-    // If we have a valid cached response, return it
     if (!bypassCache && cached && Date.now() - cached.timestamp < CACHE_DURATION) {
       return cached.data
     }
 
-    // Auto-attach JWT authorization token and Security Headers
     const token = localStorage.getItem('token');
     const headers = {
       ...getSecurityHeaders(),
@@ -85,7 +78,6 @@ const apiRequest = async (url, options = {}) => {
       if (timeoutId) clearTimeout(timeoutId);
     }
 
-    // Centralized 401 Unauthorized handling for protected endpoints
     if (response.status === 401 && !url.includes('/auth/login') && !url.includes('/auth/register') && !url.includes('/auth/forgotpassword')) {
       const hadToken = Boolean(localStorage.getItem('token'));
       localStorage.removeItem('token');
@@ -99,7 +91,6 @@ const apiRequest = async (url, options = {}) => {
       }
     }
 
-
     let data = {};
     const contentType = response.headers.get('content-type');
     if (contentType && contentType.includes('application/json')) {
@@ -112,7 +103,6 @@ const apiRequest = async (url, options = {}) => {
       data = { error: shortError };
     }
 
-    // CRITICAL: Normalize 'error' field to always be a string (prevents React Error #31)
     if (data.error && typeof data.error !== 'string') {
       if (Array.isArray(data.error)) {
         data.error = data.error.join('. ');
@@ -121,7 +111,6 @@ const apiRequest = async (url, options = {}) => {
       }
     }
 
-    // Also normalize 'message' field
     if (data.message && typeof data.message !== 'string') {
       if (Array.isArray(data.message)) {
         data.message = data.message.join('. ');
@@ -132,7 +121,6 @@ const apiRequest = async (url, options = {}) => {
 
     const result = { success: response.ok, ...data };
 
-    // Cache successful GET requests
     if (!bypassCache && response.ok && (!options.method || options.method === 'GET')) {
       apiCache.set(cacheKey, {
         data: result,
@@ -158,18 +146,15 @@ const apiRequest = async (url, options = {}) => {
   return executeRequest();
 }
 
-// Clear cache for a specific URL
 export const clearCache = (url, method = 'GET') => {
   const cacheKey = `${method}:${url}`
   apiCache.delete(cacheKey)
 }
 
-// Clear all cache
 export const clearAllCache = () => {
   apiCache.clear()
 }
 
-// Auth API
 export const authAPI = {
   login: async (email, password, role) => {
     clearAllCache()
@@ -215,7 +200,6 @@ export const authAPI = {
   }
 }
 
-// Product API (MongoDB Atlas backend is the single source of truth)
 export const productAPI = {
   getProducts: async () => {
     const res = await apiRequest('/api/products');
@@ -276,10 +260,9 @@ export const productAPI = {
     return res;
   },
 
-  // Upload product photo
   uploadProductPhoto: async (id, formData, token) => {
     try {
-      // Clear cache when uploading a photo
+
       clearCache('/api/products', 'GET')
       clearCache(`/api/products/${id}`, 'GET')
 
@@ -287,7 +270,7 @@ export const productAPI = {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`
-          // Note: Don't set Content-Type header for FormData, let browser set it automatically
+
         },
         body: formData
       });
@@ -301,7 +284,6 @@ export const productAPI = {
   }
 }
 
-// User API
 export const userAPI = {
   getUsers: async (token) => {
     return apiRequest('/api/users/admin', {
@@ -360,7 +342,6 @@ export const userAPI = {
     })
   },
 
-  // Cart API
   getCart: async (token) => {
     return apiRequest('/api/users/cart', {
       headers: {
@@ -389,7 +370,7 @@ export const userAPI = {
   },
 
   updateCart: async (productId, quantity, token) => {
-    // Clear cart cache when updating cart
+
     clearCache('/api/users/cart', 'GET')
     return apiRequest('/api/users/cart', {
       method: 'PUT',
@@ -402,7 +383,7 @@ export const userAPI = {
   },
 
   removeFromCart: async (productId, token) => {
-    // Clear cart cache when removing from cart
+
     clearCache('/api/users/cart', 'GET')
     return apiRequest(`/api/users/cart/${productId}`, {
       method: 'DELETE',
@@ -413,7 +394,7 @@ export const userAPI = {
   },
 
   clearCart: async (token) => {
-    // Clear cart cache when clearing cart
+
     clearCache('/api/users/cart', 'GET')
     return apiRequest('/api/users/cart', {
       method: 'DELETE',
@@ -423,7 +404,6 @@ export const userAPI = {
     })
   },
 
-  // Wishlist API
   getWishlist: async (token) => {
     return apiRequest('/api/users/wishlist', {
       headers: {
@@ -433,7 +413,7 @@ export const userAPI = {
   },
 
   addToWishlist: async (productId, token) => {
-    // Clear wishlist cache when adding to wishlist
+
     clearCache('/api/users/wishlist', 'GET')
     return apiRequest('/api/users/wishlist', {
       method: 'POST',
@@ -446,7 +426,7 @@ export const userAPI = {
   },
 
   removeFromWishlist: async (productId, token) => {
-    // Clear wishlist cache when removing from wishlist
+
     clearCache('/api/users/wishlist', 'GET')
     return apiRequest(`/api/users/wishlist/${productId}`, {
       method: 'DELETE',
@@ -457,7 +437,7 @@ export const userAPI = {
   },
 
   clearWishlist: async (token) => {
-    // Clear wishlist cache when clearing wishlist
+
     clearCache('/api/users/wishlist', 'GET')
     return apiRequest('/api/users/wishlist', {
       method: 'DELETE',
@@ -467,7 +447,6 @@ export const userAPI = {
     })
   },
 
-  // Profile API
   updateProfile: async (userData, token) => {
     return apiRequest('/api/users/profile', {
       method: 'PUT',
@@ -480,7 +459,6 @@ export const userAPI = {
   }
 }
 
-// Activity API
 export const activityAPI = {
   getActivities: async (token) => {
     const res = await apiRequest('/api/activities', {
@@ -501,7 +479,6 @@ export const activityAPI = {
   }
 }
 
-// Contact API
 export const contactAPI = {
   sendMessage: async (messageData, token = null) => {
     const headers = {
@@ -559,7 +536,6 @@ export const contactAPI = {
   }
 }
 
-// Seller Contact API
 export const sellerContactAPI = {
   getContactMessages: async (token) => {
     return apiRequest('/api/seller/contact', {
@@ -588,7 +564,6 @@ export const sellerContactAPI = {
     })
   },
 
-  // Added delete contact message functionality
   deleteContactMessage: async (contactId, token) => {
     return apiRequest(`/api/seller/contact/${contactId}`, {
       method: 'DELETE',
@@ -599,7 +574,6 @@ export const sellerContactAPI = {
   }
 }
 
-// Payment API
 export const paymentAPI = {
   createOrder: async (amount, currency = 'INR') => {
     return apiRequest('/api/payment/order', {
@@ -635,7 +609,6 @@ export const paymentAPI = {
   }
 }
 
-// Custom Fit API (Admin Management of Checked-Out Confirmed Custom Fit Orders)
 export const customFitAPI = {
   getAdminCustomFits: async (token, params = {}) => {
     const queryParams = new URLSearchParams()

@@ -12,7 +12,6 @@ export const BannerCarousel = () => {
   const heroBadgeRef = useRef(null)
   const SLIDE_DURATION = 6000
 
-  // Load banners from heroBannerService
   const loadBanners = useCallback(() => {
     const active = heroBannerService.getActiveBanners()
     setBanners(active)
@@ -40,7 +39,6 @@ export const BannerCarousel = () => {
     goTo(currentSlide === 0 ? banners.length - 1 : currentSlide - 1)
   }, [currentSlide, banners.length, goTo])
 
-  /* Auto-advance */
   useEffect(() => {
     if (banners.length === 0) return
     const timer = setInterval(() => {
@@ -50,7 +48,6 @@ export const BannerCarousel = () => {
     return () => clearInterval(timer)
   }, [banners.length])
 
-  /* Progress bar tick */
   useEffect(() => {
     const tick = setInterval(() => {
       setProgress((prev) => Math.min(prev + 100 / (SLIDE_DURATION / 50), 100))
@@ -58,7 +55,6 @@ export const BannerCarousel = () => {
     return () => clearInterval(tick)
   }, [currentSlide])
 
-  /* Anime.js 3D float animation on slide change */
   useEffect(() => {
     if (heroBadgeRef.current) {
       try {
@@ -67,12 +63,11 @@ export const BannerCarousel = () => {
           duration: 1800,
         })
       } catch (e) {
-        // Safe fallback
+
       }
     }
   }, [currentSlide])
 
-  /* Preload banner images */
   useEffect(() => {
     banners.forEach((banner) => {
       const img = new Image()
@@ -85,7 +80,7 @@ export const BannerCarousel = () => {
 
   return (
     <section className="relative w-full h-[70vh] min-h-[460px] md:h-[80vh] lg:h-[88vh] overflow-hidden rounded-2xl lg:rounded-3xl select-none shadow-2xl">
-      {/* ── Background Images Crossfade ── */}
+
       <AnimatePresence initial={false}>
         <motion.div
           key={slide.id || currentSlide}
@@ -110,10 +105,8 @@ export const BannerCarousel = () => {
         </motion.div>
       </AnimatePresence>
 
-      {/* Ambient Gold Spotlight */}
       <div className="absolute top-1/4 left-1/4 w-72 md:w-96 h-72 md:h-96 bg-[#C9A84C]/15 rounded-full blur-[100px] pointer-events-none" />
 
-      {/* ── Content ── */}
       <div className="relative z-10 h-full flex items-end pb-12 sm:pb-16 md:pb-20 lg:pb-22">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 md:px-12 lg:px-20">
           <AnimatePresence mode="wait">
@@ -125,14 +118,13 @@ export const BannerCarousel = () => {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
             >
-              {/* Tag with Anime.js ref */}
+
               <div ref={heroBadgeRef} className="inline-block mb-2 sm:mb-4">
                 <span className="px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs font-semibold tracking-wide text-[#C9A84C] bg-black/85 backdrop-blur-md border border-[#C9A84C]/60 shadow-[0_0_15px_rgba(201,168,76,0.3)]">
                   {slide.tag || 'Værox Luxury'}
                 </span>
               </div>
 
-              {/* Title */}
               <motion.h1
                 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#E8E0CC] mb-2 sm:mb-4 leading-[1.15] drop-shadow-[0_0_25px_rgba(201,168,76,0.4)]"
                 initial={{ opacity: 0, y: 20 }}
@@ -142,7 +134,6 @@ export const BannerCarousel = () => {
                 {slide.title}
               </motion.h1>
 
-              {/* Subtitle */}
               <motion.p
                 className="text-xs sm:text-sm md:text-base text-[#E8E0CC]/90 mb-4 sm:mb-6 font-normal leading-relaxed max-w-lg line-clamp-2 sm:line-clamp-none"
                 initial={{ opacity: 0, y: 15 }}
@@ -152,7 +143,6 @@ export const BannerCarousel = () => {
                 {slide.subtitle}
               </motion.p>
 
-              {/* CTA Button */}
               <motion.button
                 onClick={() => navigate(slide.ctaLink || '/products')}
                 className="group relative px-6 py-2.5 sm:px-8 sm:py-3 md:py-3.5 bg-gradient-to-r from-[#C9A84C] via-[#D4B559] to-[#9B782B] rounded-full text-black font-bold text-xs sm:text-sm tracking-wide overflow-hidden transition-all duration-500 shadow-[0_0_20px_rgba(201,168,76,0.4)] hover:shadow-[0_0_35px_rgba(201,168,76,0.8)]"
@@ -179,7 +169,6 @@ export const BannerCarousel = () => {
         </div>
       </div>
 
-      {/* ── Nav Arrows ── */}
       <button
         onClick={prev}
         className="absolute left-2 sm:left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 flex items-center justify-center rounded-full bg-black/70 backdrop-blur-md border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C] hover:text-black active:scale-90 transition-all duration-300"
@@ -200,7 +189,6 @@ export const BannerCarousel = () => {
         </svg>
       </button>
 
-      {/* ── Progress Indicators ── */}
       <div className="absolute bottom-0 left-0 right-0 z-20 px-4 sm:px-8 md:px-12 pb-3 sm:pb-4 md:pb-5">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center gap-1.5">

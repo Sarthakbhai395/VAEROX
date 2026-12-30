@@ -127,7 +127,7 @@ const UserCustomFitManager = ({ onCountChange }) => {
       animate={{ opacity: 1, y: 0 }}
       className="space-y-6 text-[#E8E0CC]"
     >
-      {/* Header Banner */}
+
       <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl p-6 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-[0.22em] font-serif flex items-center gap-1.5">
@@ -153,7 +153,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
         </button>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-4 shadow-xl">
           <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif block">
@@ -196,7 +195,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
         </div>
       </div>
 
-      {/* Feedback & Error Alerts */}
       {feedback && (
         <div className="bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-2xl text-xs font-bold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
@@ -211,7 +209,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
         </div>
       )}
 
-      {/* Search & Status Filters */}
       <div className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="relative w-full lg:w-80">
           <Search className="w-4 h-4 text-[#C9A84C] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -242,7 +239,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
         </div>
       </div>
 
-      {/* Records List */}
       {loading ? (
         <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl p-16 flex flex-col items-center justify-center gap-3">
           <div className="w-9 h-9 border-3 border-[#C9A84C] border-t-transparent rounded-full animate-spin" />
@@ -280,7 +276,7 @@ const UserCustomFitManager = ({ onCountChange }) => {
                 animate={{ opacity: 1, y: 0 }}
                 className="bg-[#0A0A0A] border border-[#26241E] hover:border-[#C9A84C]/50 rounded-3xl p-5 sm:p-6 shadow-2xl transition-all space-y-5"
               >
-                {/* Top Meta Row */}
+
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#26241E]">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="px-3 py-1 rounded-full bg-[#C9A84C]/15 border border-[#C9A84C]/50 text-[#C9A84C] text-xs font-extrabold uppercase tracking-wider">
@@ -296,7 +292,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
                     </span>
                   </div>
 
-                  {/* Tailoring Status Controls */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
@@ -322,9 +317,8 @@ const UserCustomFitManager = ({ onCountChange }) => {
                   </div>
                 </div>
 
-                {/* Main Grid: Customer + Order + Product */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                  {/* 1. Customer Details */}
+
                   <div className="lg:col-span-4 bg-[#121212] border border-[#26241E] rounded-2xl p-4 space-y-2.5">
                     <h3 className="text-[11px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5 border-b border-[#26241E] pb-2">
                       <User className="w-3.5 h-3.5" />
@@ -357,7 +351,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
                     </div>
                   </div>
 
-                  {/* 2. Order Details */}
                   <div className="lg:col-span-4 bg-[#121212] border border-[#26241E] rounded-2xl p-4 space-y-2.5">
                     <h3 className="text-[11px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5 border-b border-[#26241E] pb-2">
                       <FileText className="w-3.5 h-3.5" />
@@ -394,7 +387,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
                     </div>
                   </div>
 
-                  {/* 3. Product Details */}
                   <div className="lg:col-span-4 bg-[#121212] border border-[#26241E] rounded-2xl p-4 space-y-2.5">
                     <h3 className="text-[11px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5 border-b border-[#26241E] pb-2">
                       <ShoppingBag className="w-3.5 h-3.5" />
@@ -435,7 +427,6 @@ const UserCustomFitManager = ({ onCountChange }) => {
                   </div>
                 </div>
 
-                {/* 4. Customer Custom Measurements Matrix */}
                 <div className="bg-gradient-to-br from-[#16130C] via-[#100E0A] to-[#0A0A0A] border border-[#C9A84C]/50 rounded-2xl p-4 sm:p-5 shadow-inner">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#26241E]">
                     <div className="flex items-center gap-2">

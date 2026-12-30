@@ -38,7 +38,6 @@ const Navbar = () => {
   const navigate = useNavigate()
   const location = useLocation()
 
-  // Auto-close drawers on any navigation change
   useEffect(() => {
     setIsMenuOpen(false)
     setIsSearchOpen(false)
@@ -50,7 +49,6 @@ const Navbar = () => {
     return () => window.removeEventListener('vaerox_site_assets_updated', handleUpdate)
   }, [])
 
-  // Format live calendar date (e.g. MON, 24 AUG)
   useEffect(() => {
     const updateDate = () => {
       const now = new Date()
@@ -99,14 +97,12 @@ const Navbar = () => {
     return 'User Panel'
   }
 
-  // Preload route chunk on hover/touch
   const handlePreload = (path) => {
     if (path === '/products') import('../pages/Products')
     else if (path === '/about') import('../pages/About')
     else if (path === '/contact') import('../pages/Contact')
   }
 
-  // Trigger animation only when cart count actually changes (prevents re-render loops)
   const cartCount = getCartCount()
   const prevCartRef = useRef(cartCount)
   useEffect(() => {
@@ -118,7 +114,6 @@ const Navbar = () => {
     }
   }, [cartCount])
 
-  // Trigger animation only when wishlist count actually changes
   const wishlistLength = wishlistItems.length
   const prevWishlistRef = useRef(wishlistLength)
   useEffect(() => {
@@ -130,7 +125,6 @@ const Navbar = () => {
     }
   }, [wishlistLength])
 
-  // Close menu when clicking outside (using drawer container check)
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
@@ -165,7 +159,6 @@ const Navbar = () => {
       >
         <div className="bg-[#050505]/95 backdrop-blur-2xl px-2.5 sm:px-6 py-1.5 sm:py-2.5 flex items-center justify-between rounded-full border border-[#C9A84C]/40 shadow-[0_12px_35px_rgba(0,0,0,0.9)] w-full min-w-0 flex-nowrap">
 
-          {/* 1. LEFT SECTION: HAMBURGER MENU & LOGO */}
           <div className="flex items-center gap-1 sm:gap-2.5 shrink min-w-0 max-w-[48%] overflow-hidden mr-1 sm:mr-2">
             <button
               onClick={(e) => {
@@ -190,7 +183,6 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* 2. CENTER SECTION: DESKTOP NAVIGATION LINKS */}
           <div className="hidden md:flex flex-1 items-center justify-center space-x-5 lg:space-x-8 px-2">
             {navItems.map((item) => (
               <NavLink
@@ -223,10 +215,8 @@ const Navbar = () => {
             ))}
           </div>
 
-          {/* 3. RIGHT SECTION: ACTION BUTTONS (SEARCH, WISHLIST, CART, U.D / LOGIN) */}
           <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 shrink-0 flex-nowrap">
 
-            {/* Search Icon Button */}
             <button
               onClick={toggleSearch}
               className="relative w-[27px] h-[27px] sm:w-8 sm:h-8 rounded-full bg-[#121212] border border-[#26241E] hover:border-[#C9A84C]/60 flex items-center justify-center text-[#FFF5D6] hover:text-[#C9A84C] transition-all duration-300 shrink-0 cursor-pointer"
@@ -235,7 +225,6 @@ const Navbar = () => {
               <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
-            {/* Wishlist Icon Button */}
             {(!isAuthenticated || (isAuthenticated && user && user.role === 'user')) && (
               <Link
                 to="/user/wishlist"
@@ -255,7 +244,6 @@ const Navbar = () => {
               </Link>
             )}
 
-            {/* Cart Icon Button */}
             {(!isAuthenticated || (isAuthenticated && user && user.role === 'user')) && (
               <Link
                 to="/user/cart"
@@ -275,7 +263,6 @@ const Navbar = () => {
               </Link>
             )}
 
-            {/* Account / Login / Panel Action Button */}
             {isAuthenticated ? (
               <div className="flex items-center gap-1.5 shrink-0">
                 <Link
@@ -291,7 +278,6 @@ const Navbar = () => {
                   <span className="hidden sm:inline ml-1.5 text-[11px] font-bold tracking-wider">{getDashboardLabel()}</span>
                 </Link>
 
-                {/* Shiny Red Logout Button (Desktop) */}
                 <button
                   onClick={handleLogout}
                   className="relative hidden md:inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-red-600 via-red-500 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs tracking-wider uppercase leading-none transition-all duration-300 shadow-[0_0_15px_rgba(239,68,68,0.7)] hover:scale-105 overflow-hidden group cursor-pointer border border-red-400/50"
@@ -314,7 +300,6 @@ const Navbar = () => {
 
         </div>
 
-        {/* Floating Search Bar Dropdown */}
         <AnimatePresence>
           {isSearchOpen && (
             <motion.div
@@ -344,11 +329,10 @@ const Navbar = () => {
         </AnimatePresence>
       </motion.nav>
 
-      {/* Mobile Drawer Menu (slides in from left) */}
       <AnimatePresence>
         {isMenuOpen && (
           <>
-            {/* Backdrop */}
+
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -358,7 +342,6 @@ const Navbar = () => {
               onClick={() => setIsMenuOpen(false)}
             />
 
-            {/* Left Drawer Container */}
             <motion.div
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
@@ -366,7 +349,7 @@ const Navbar = () => {
               transition={{ type: 'spring', damping: 25, stiffness: 220 }}
               className="fixed inset-y-0 left-0 z-[100] w-80 max-w-[88vw] bg-[#0A0A0A] border-r border-[#C9A84C]/40 text-[#E8E0CC] flex flex-col md:hidden shadow-2xl overflow-hidden font-sans mobile-drawer-container"
             >
-              {/* 1. TOP POWERFUL VÆROX LUXURY APPLICATION BANNER (HIGH FASHION EDITORIAL) */}
+
               <div className="relative h-52 sm:h-56 w-full overflow-hidden border-b border-[#C9A84C]/50 bg-black shrink-0">
                 <img
                   src={(typeof siteAssets.drawerHeader === 'string' ? siteAssets.drawerHeader : siteAssets.drawerHeader?.url || siteAssets.drawer_header?.url) || "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80"}
@@ -398,7 +381,6 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* 2. MIDDLE NAVBAR BUTTONS */}
               <div className="flex-grow p-3.5 space-y-1.5 overflow-y-auto font-sans">
                 <NavLink
                   to="/"
@@ -476,7 +458,6 @@ const Navbar = () => {
                   </>
                 )}
 
-                {/* Interactive Atelier Explorer Banner below Bag */}
                 <div className="mt-3 rounded-2xl bg-gradient-to-br from-[#14120D] via-[#0D0C0A] to-[#080808] border border-[#C9A84C]/35 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] overflow-hidden">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#26241E]">
                     <div className="flex items-center gap-1.5">
@@ -490,7 +471,6 @@ const Navbar = () => {
                     </span>
                   </div>
 
-                  {/* Interactive Mode Tabs */}
                   <div className="grid grid-cols-3 gap-1 mt-2.5 bg-black/70 p-1 rounded-xl border border-[#26241E]">
                     {[
                       { id: 'bespoke', label: 'Bespoke' },
@@ -627,7 +607,6 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* 3. BOTTOM ROLE-SPECIFIC BUTTONS & PROMINENT RED LOGOUT BUTTON */}
               <div className="p-3.5 border-t border-[#26241E] bg-[#050505] shrink-0 font-sans">
                 {isAuthenticated ? (
                   <div className="space-y-2">

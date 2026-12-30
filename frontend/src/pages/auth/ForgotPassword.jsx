@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { authAPI } from '../../services/api';
 
 const ForgotPassword = () => {
-  // Step 1: Email, Step 2: OTP, Step 3: New Password
+
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -17,7 +17,6 @@ const ForgotPassword = () => {
   const navigate = useNavigate();
   const otpRefs = useRef([]);
 
-  // Countdown timer for OTP resend
   useEffect(() => {
     let interval = null;
     if (countdown > 0) {
@@ -28,17 +27,15 @@ const ForgotPassword = () => {
     return () => clearInterval(interval);
   }, [countdown]);
 
-  // Auto-focus first OTP input when step 2 is reached
   useEffect(() => {
     if (step === 2 && otpRefs.current[0]) {
       setTimeout(() => otpRefs.current[0]?.focus(), 300);
     }
   }, [step]);
 
-  // Handle OTP input change
   const handleOtpChange = (index, value) => {
     if (value.length > 1) {
-      // Handle paste
+
       const digits = value.replace(/\D/g, '').slice(0, 6);
       const newOtp = [...otp];
       digits.split('').forEach((digit, i) => {
@@ -56,26 +53,22 @@ const ForgotPassword = () => {
     newOtp[index] = value;
     setOtp(newOtp);
 
-    // Auto-focus next input
     if (value && index < 5) {
       otpRefs.current[index + 1]?.focus();
     }
   };
 
-  // Handle backspace for OTP inputs
   const handleOtpKeyDown = (index, e) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
     }
   };
 
-  // STEP 1: Send OTP to email
   const handleSendOTP = async (e) => {
     e.preventDefault();
     setError('');
     setMessage('');
 
-    // Strict email validation
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailRegex.test(email.trim())) {
       setError('Please enter a valid email address (e.g. user@gmail.com).');
@@ -90,7 +83,7 @@ const ForgotPassword = () => {
       if (response.success) {
         setMessage(response.message);
         setStep(2);
-        setCountdown(60); // 60-second resend cooldown
+        setCountdown(60);
       } else {
         setError(response.error || 'Something went wrong. Please try again.');
       }
@@ -101,7 +94,6 @@ const ForgotPassword = () => {
     }
   };
 
-  // Resend OTP
   const handleResendOTP = async () => {
     if (countdown > 0) return;
     setError('');
@@ -124,7 +116,6 @@ const ForgotPassword = () => {
     }
   };
 
-  // STEP 2: Verify OTP
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     setError('');
@@ -154,7 +145,6 @@ const ForgotPassword = () => {
     }
   };
 
-  // STEP 3: Reset password
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setError('');
@@ -191,17 +181,16 @@ const ForgotPassword = () => {
     }
   };
 
-  // Step indicator icons
   const stepIcons = [
-    // Step 1: Email
+
     <svg className="h-8 w-8 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
     </svg>,
-    // Step 2: OTP
+
     <svg className="h-8 w-8 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
     </svg>,
-    // Step 3: New Password
+
     <svg className="h-8 w-8 text-[#C9A84C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
     </svg>
@@ -222,7 +211,7 @@ const ForgotPassword = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        {/* Step Progress Bar */}
+
         <div className="flex items-center justify-center gap-2 mb-2">
           {[1, 2, 3].map((s) => (
             <React.Fragment key={s}>
@@ -242,7 +231,6 @@ const ForgotPassword = () => {
           ))}
         </div>
 
-        {/* Header */}
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -264,7 +252,6 @@ const ForgotPassword = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* Messages */}
         {message && (
           <motion.div
             className="bg-green-950/30 border border-green-500/40 text-green-300 px-4 py-3 rounded-xl text-sm font-semibold"
@@ -276,8 +263,6 @@ const ForgotPassword = () => {
             <span className="block sm:inline">{message}</span>
           </motion.div>
         )}
-
-
 
         {error && (
           <motion.div
@@ -291,7 +276,6 @@ const ForgotPassword = () => {
           </motion.div>
         )}
 
-        {/* Step 1: Email Form */}
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.form
@@ -340,7 +324,6 @@ const ForgotPassword = () => {
             </motion.form>
           )}
 
-          {/* Step 2: OTP Verification */}
           {step === 2 && (
             <motion.form
               key="step2"
@@ -372,7 +355,6 @@ const ForgotPassword = () => {
                 </div>
               </div>
 
-              {/* Resend OTP */}
               <div className="text-center">
                 {countdown > 0 ? (
                   <p className="text-xs text-[#A39E93]">
@@ -418,7 +400,6 @@ const ForgotPassword = () => {
             </motion.form>
           )}
 
-          {/* Step 3: New Password */}
           {step === 3 && (
             <motion.form
               key="step3"
@@ -484,7 +465,6 @@ const ForgotPassword = () => {
           )}
         </AnimatePresence>
 
-        {/* Footer Link */}
         <motion.div
           className="text-center"
           initial={{ opacity: 0 }}

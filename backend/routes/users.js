@@ -27,7 +27,6 @@ const router = express.Router();
 
 const { protect, authorize } = require('../middleware/auth');
 
-// Admin sub-router: All routes mounted at /admin are protected and require 'admin' role
 const adminRouter = express.Router();
 adminRouter.use(protect, authorize('admin'));
 
@@ -51,11 +50,9 @@ adminRouter.route('/:id/unblock')
 
 router.use('/admin', adminRouter);
 
-// User profile route (protected but no admin required)
 router.route('/profile')
   .put(protect, updateProfile);
 
-// Cart routes (protected)
 router.route('/cart')
   .get(protect, getCart)
   .post(protect, addToCart)
@@ -65,7 +62,6 @@ router.route('/cart')
 router.route('/cart/:productId')
   .delete(protect, removeFromCart);
 
-// Wishlist routes (protected)
 router.route('/wishlist')
   .get(protect, getWishlist)
   .post(protect, addToWishlist)

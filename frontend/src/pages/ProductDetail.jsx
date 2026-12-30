@@ -28,7 +28,6 @@ import {
   RotateCcw
 } from 'lucide-react'
 
-// Alpha & Numeric Size Options
 const ALPHA_SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL']
 const NUMERIC_SIZES = ['28', '30', '32', '34', '36', '38', '40', '42', '44']
 
@@ -58,19 +57,16 @@ const ProductDetail = () => {
   const [error, setError] = useState(null)
   const [quantity, setQuantity] = useState(1)
 
-  // Size states
-  const [sizeType, setSizeType] = useState('alpha') // 'alpha' | 'numeric' | 'custom'
+  const [sizeType, setSizeType] = useState('alpha')
   const [selectedSize, setSelectedSize] = useState('L')
   const [showSizeModal, setShowSizeModal] = useState(false)
 
-  // Custom Fit Measurement States
   const [customMeasurements, setCustomMeasurements] = useState({ ...DEFAULT_CUSTOM_MEASUREMENTS })
   const [measurementsConfirmed, setMeasurementsConfirmed] = useState(false)
   const [confirmedAt, setConfirmedAt] = useState(null)
   const [showCustomFitConfirmModal, setShowCustomFitConfirmModal] = useState(false)
   const [customFitError, setCustomFitError] = useState('')
 
-  // Image Zoom & Lightbox States
   const [showLightbox, setShowLightbox] = useState(false)
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50, isHovering: false })
 
@@ -91,7 +87,7 @@ const ProductDetail = () => {
     try {
       if (prodId) localStorage.removeItem(getCustomFitDraftKey(prodId))
     } catch (e) {
-      // Ignore storage errors
+
     }
   }
 
@@ -172,7 +168,7 @@ const ProductDetail = () => {
         })
       )
     } catch (e) {
-      // Ignore storage errors
+
     }
 
     addNotification('Custom fit measurements confirmed and saved!', 'success')
@@ -188,13 +184,10 @@ const ProductDetail = () => {
     addNotification('Measurement confirmation cancelled and fields reset.', 'info')
   }
 
-  // Active info tab: 'materials' | 'benefits' | 'description' | 'care'
   const [activeInfoTab, setActiveInfoTab] = useState('materials')
 
-  // Product FAQ open index
   const [openFaqIndex, setOpenFaqIndex] = useState(0)
 
-  // Related Category Products for "You May Also Like" slider
   const [relatedProducts, setRelatedProducts] = useState([])
   const sliderRef = useRef(null)
 
@@ -205,7 +198,7 @@ const ProductDetail = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
 
   useEffect(() => {
-    // Restore confirmed custom fit draft for this product if present, otherwise reset to default
+
     try {
       const savedDraft = localStorage.getItem(getCustomFitDraftKey(id))
       if (savedDraft) {
@@ -259,7 +252,6 @@ const ProductDetail = () => {
     }
   }
 
-  // Fetch related products for slider
   const fetchRelatedProducts = async (currentProd) => {
     try {
       const res = await productAPI.getProducts()
@@ -274,7 +266,6 @@ const ProductDetail = () => {
     }
   }
 
-  // Extract 4 sub-product images
   const getProductImages = (prod) => {
     if (!prod) return []
     const imagesList = []
@@ -307,7 +298,6 @@ const ProductDetail = () => {
 
   const images = getProductImages(product)
 
-  // Slider Controls for "You May Also Like"
   const scrollSlider = (direction) => {
     if (sliderRef.current) {
       const scrollAmount = direction === 'left' ? -320 : 320
@@ -394,7 +384,6 @@ const ProductDetail = () => {
     ? product.price * (1 - product.discount / 100)
     : product?.price
 
-  // 5 Product FAQs
   const productFaqs = [
     {
       q: "How do I choose between Alpha (S-XXXL) and Waist (28-44) sizes?",
@@ -454,7 +443,7 @@ const ProductDetail = () => {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
-        {/* Breadcrumb Navigation (Clean & Frameless) */}
+
         <div className="mb-8 flex items-center gap-2 text-xs font-serif text-[#A39E93]">
           <span onClick={() => navigate('/products')} className="hover:text-[#C9A84C] cursor-pointer">PRODUCTS</span>
           <span>/</span>
@@ -463,13 +452,11 @@ const ProductDetail = () => {
           <span className="text-[#FFF5D6] truncate">{product.name}</span>
         </div>
 
-        {/* ═══ TOP SECTION: OPEN FRAMELESS PRODUCT VIEW ═══ */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-14 items-start pb-16">
 
-          {/* ─── LEFT COLUMN: COMPACT PRODUCT IMAGES ─── */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            {/* Main Compact Product Image Container with Interactive Mouse Zoom & Lightbox trigger */}
-            <div 
+
+            <div
               onMouseMove={handleImageMouseMove}
               onMouseLeave={handleImageMouseLeave}
               onClick={() => setShowLightbox(true)}
@@ -496,7 +483,6 @@ const ProductDetail = () => {
               />
             </div>
 
-            {/* 4 Sub-Product Thumbnail Images */}
             <div className="grid grid-cols-4 gap-3 w-full max-w-sm">
               {images.map((imgUrl, index) => (
                 <button
@@ -519,7 +505,6 @@ const ProductDetail = () => {
               ))}
             </div>
 
-            {/* SIZE SELECTION & QUANTITY SECTION */}
             <div className="w-full max-w-sm mt-6 space-y-4 pt-4 border-t border-[#26241E]/40">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest font-serif flex items-center gap-1.5">
@@ -535,7 +520,6 @@ const ProductDetail = () => {
                 </button>
               </div>
 
-              {/* Size Type Switcher (Alpha vs Numeric vs Custom Fit) */}
               <div className="flex items-center justify-between pb-2 border-b border-[#26241E]/40 gap-1">
                 <button
                   type="button"
@@ -581,7 +565,6 @@ const ProductDetail = () => {
                 </button>
               </div>
 
-              {/* Alpha Size Buttons */}
               {sizeType === 'alpha' && (
                 <div className="grid grid-cols-6 gap-2 pt-1">
                   {ALPHA_SIZES.map((sz) => (
@@ -600,7 +583,6 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* Numeric Size Buttons */}
               {sizeType === 'numeric' && (
                 <div className="grid grid-cols-5 gap-2 sm:grid-cols-9 pt-1">
                   {NUMERIC_SIZES.map((sz) => (
@@ -619,7 +601,6 @@ const ProductDetail = () => {
                 </div>
               )}
 
-              {/* DYNAMIC ANIMATED CUSTOM MEASUREMENT FORM */}
               {sizeType === 'custom' && (
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
@@ -743,14 +724,12 @@ const ProductDetail = () => {
                     </div>
                   </div>
 
-                  {/* Validation Error Hint */}
                   {(hasInvalidEnteredMeasurement || customFitError) && (
                     <div className="text-[11px] font-semibold text-rose-300 bg-rose-950/40 border border-rose-500/40 rounded-lg px-3 py-2">
                       {customFitError || 'Please enter valid measurements between 1 and 120 inches.'}
                     </div>
                   )}
 
-                  {/* Confirmed Status Badge OR Confirm Measurements Button (shown ONLY after all required fields are filled) */}
                   <AnimatePresence mode="wait">
                     {measurementsConfirmed ? (
                       <motion.div
@@ -807,7 +786,6 @@ const ProductDetail = () => {
                 </motion.div>
               )}
 
-              {/* Quantity */}
               <div className="pt-2 flex items-center justify-between">
                 <label className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest font-serif">
                   QUANTITY
@@ -831,22 +809,19 @@ const ProductDetail = () => {
             </div>
           </div>
 
-          {/* ─── RIGHT COLUMN: OPEN PRODUCT DETAILS ─── */}
           <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
             <div>
-              {/* Collection Tag */}
+
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-[0.25em] font-serif">
                   VÆROX BESPOKE ATELIER
                 </span>
               </div>
 
-              {/* Title */}
               <h1 className="text-2xl sm:text-4xl font-extrabold text-[#FFF5D6] font-serif uppercase tracking-tight mb-3 leading-tight">
                 {product.name}
               </h1>
 
-              {/* Rating */}
               <div className="flex items-center gap-2 mb-5">
                 <div className="flex text-[#C9A84C]">
                   {[...Array(5)].map((_, i) => (
@@ -856,7 +831,6 @@ const ProductDetail = () => {
                 <span className="text-[11px] text-[#A39E93] font-sans">4.9 (128 Bespoke Reviews)</span>
               </div>
 
-              {/* Price Row */}
               <div className="mb-6 flex items-baseline gap-4 pb-4 border-b border-[#26241E]/40">
                 {product.discount ? (
                   <>
@@ -877,13 +851,11 @@ const ProductDetail = () => {
                 )}
               </div>
 
-              {/* Product Short Summary */}
               <p className="text-xs sm:text-sm text-[#E8E0CC]/80 leading-relaxed mb-6 font-light">
                 {product.description || "Hand-tailored executive suit crafted from 100% fine Merino wool with Mulberry satin lining, engineered for impeccable silhouette and posture."}
               </p>
             </div>
 
-            {/* ACTION BUTTONS (OPEN & CLEAN) */}
             <div className="space-y-3 pt-4 border-t border-[#26241E]/40">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <motion.button
@@ -923,9 +895,8 @@ const ProductDetail = () => {
                 {isInWishlist(product._id || product.id) ? 'WISHLISTED ITEM' : 'ADD TO ATELIER WISHLIST'}
               </motion.button>
 
-              {/* ═══ ANIMATED INFO TABS (MATERIAL, BENEFITS, DESCRIPTION & CARE) ═══ */}
               <div className="pt-6 mt-6 border-t border-[#26241E]/40">
-                {/* Tab Controls */}
+
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4 bg-[#0A0A0A] p-1.5 rounded-xl border border-[#26241E]">
                   <button
                     type="button"
@@ -975,7 +946,6 @@ const ProductDetail = () => {
                   </button>
                 </div>
 
-                {/* Animated Tab Content */}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeInfoTab}
@@ -1095,7 +1065,6 @@ const ProductDetail = () => {
           </div>
         </div>
 
-        {/* ═══ OPEN SECTION: 5 PRODUCT FAQS (MINIMALIST ACCORDION) ═══ */}
         <div className="border-t border-[#26241E]/50 pt-12 mt-12 mb-16">
           <div className="flex items-center gap-2 mb-6">
             <HelpCircle className="w-5 h-5 text-[#C9A84C]" />
@@ -1135,7 +1104,6 @@ const ProductDetail = () => {
           </div>
         </div>
 
-        {/* ═══ "YOU MAY ALSO LIKE" ANIMATED CATEGORY CAROUSEL ═══ */}
         {relatedProducts.length > 0 && (
           <div className="border-t border-[#26241E]/50 pt-12 mt-12 mb-16">
             <div className="flex items-center justify-between mb-8 pb-3 border-b border-[#26241E]/40">
@@ -1148,7 +1116,6 @@ const ProductDetail = () => {
                 </h3>
               </div>
 
-              {/* Slider Navigation Buttons */}
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => scrollSlider('left')}
@@ -1167,7 +1134,6 @@ const ProductDetail = () => {
               </div>
             </div>
 
-            {/* Sliding Animation Container */}
             <div
               ref={sliderRef}
               className="flex items-center gap-6 overflow-x-auto pb-6 scrollbar-thin scroll-smooth"
@@ -1194,7 +1160,6 @@ const ProductDetail = () => {
 
       </motion.div>
 
-      {/* SIZE CHART MODAL */}
       <AnimatePresence>
         {showSizeModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
@@ -1221,7 +1186,6 @@ const ProductDetail = () => {
                 All measurements in inches.
               </p>
 
-              {/* Alpha Table */}
               <div className="mb-6">
                 <h4 className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-3 font-serif">
                   ALPHA FIT SIZES (S to XXXL)
@@ -1248,7 +1212,6 @@ const ProductDetail = () => {
                 </div>
               </div>
 
-              {/* Numeric Table */}
               <div>
                 <h4 className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-3 font-serif">
                   NUMERIC WAIST SIZES (28 to 44)
@@ -1300,7 +1263,6 @@ const ProductDetail = () => {
         )}
       </AnimatePresence>
 
-      {/* FULLSCREEN LIGHTBOX IMAGE MODAL */}
       <AnimatePresence>
         {showLightbox && (
           <motion.div
@@ -1311,7 +1273,7 @@ const ProductDetail = () => {
             className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between p-4 sm:p-8"
             onClick={() => setShowLightbox(false)}
           >
-            {/* Header / Actions */}
+
             <div className="w-full flex items-center justify-between text-[#FFF5D6] z-10">
               <div className="flex items-center gap-3">
                 <span className="text-xs font-serif font-bold text-[#C9A84C] uppercase tracking-widest">
@@ -1332,7 +1294,6 @@ const ProductDetail = () => {
               </button>
             </div>
 
-            {/* Main Lightbox Image View */}
             <motion.div
               initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1347,7 +1308,6 @@ const ProductDetail = () => {
                 className="max-h-[75vh] max-w-full object-contain rounded-2xl border border-[#26241E] shadow-[0_0_50px_rgba(201,168,76,0.15)]"
               />
 
-              {/* Prev / Next buttons */}
               {images.length > 1 && (
                 <>
                   <button
@@ -1372,7 +1332,6 @@ const ProductDetail = () => {
               )}
             </motion.div>
 
-            {/* Thumbnail Navigation Row */}
             <div className="flex items-center gap-3 z-10 overflow-x-auto p-2" onClick={(e) => e.stopPropagation()}>
               {images.map((imgUrl, index) => (
                 <button
@@ -1390,7 +1349,7 @@ const ProductDetail = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* ANIMATED 3D CUSTOM FIT MEASUREMENT CONFIRMATION MODAL */}
+
       <CustomFitConfirmModal
         isOpen={showCustomFitConfirmModal}
         productName={product?.name}

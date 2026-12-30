@@ -20,7 +20,6 @@ import ProductCard from '../components/product/ProductCard'
 import { productAPI } from '../services/api'
 import { getSiteAssets } from '../utils/siteAssets'
 
-// Animation variants
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } },
@@ -66,9 +65,8 @@ const NewHome = () => {
   const [error, setError] = useState(null)
   const [siteAssets, setSiteAssets] = useState(getSiteAssets())
 
-  // Interactive Bespoke Fitting Slider States:
   const [isBespokeSliderOpen, setIsBespokeSliderOpen] = useState(false)
-  const [bespokeStep, setBespokeStep] = useState('main') // 'main' | 'gender' | 'tier'
+  const [bespokeStep, setBespokeStep] = useState('main')
   const [selectedBespokeGender, setSelectedBespokeGender] = useState('men')
 
   useEffect(() => {
@@ -126,7 +124,7 @@ const NewHome = () => {
 
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC] w-full overflow-x-hidden select-none">
-      {/* Hero Banner Section */}
+
       <section className="px-2 sm:px-4 md:px-6 lg:px-8 pt-2 md:pt-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -137,7 +135,6 @@ const NewHome = () => {
         </motion.div>
       </section>
 
-      {/* ═══ HANDMADE HAUTE COUTURE BESPOKE ATELIER UNIFIED SECTION ═══ */}
       <section className="py-6 sm:py-10 md:py-14 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto font-sans">
         <motion.div
           layout
@@ -147,7 +144,7 @@ const NewHome = () => {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="relative rounded-3xl md:rounded-[2.5rem] overflow-hidden border border-[#C9A84C]/50 bg-gradient-to-b from-[#14120D] via-[#0E0C09] to-[#070605] shadow-[0_20px_60px_rgba(0,0,0,0.85),0_0_50px_rgba(201,168,76,0.18)]"
         >
-          {/* Animated Ambient Gold Glow Orbs */}
+
           <motion.div
             animate={{ opacity: [0.25, 0.55, 0.25], scale: [0.95, 1.08, 0.95] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
@@ -160,12 +157,11 @@ const NewHome = () => {
           />
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C9A84C]/60 to-transparent pointer-events-none" />
 
-          {/* Top Hero / Header Portion */}
           <div className={`relative z-10 p-5 sm:p-8 md:p-10 lg:p-12 ${isBespokeSliderOpen ? 'pb-3 sm:pb-4' : ''}`}>
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 md:gap-8">
-              {/* Left / Main Text Block */}
+
               <div className="flex-1 text-left space-y-3.5 sm:space-y-4">
-                {/* Modern Pill Tag with Pulsing Gold Dot */}
+
                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-[#FFF5D6] bg-black/70 border border-[#C9A84C]/50 backdrop-blur-md shadow-[0_0_20px_rgba(201,168,76,0.2)]">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C9A84C] opacity-75"></span>
@@ -174,7 +170,6 @@ const NewHome = () => {
                   <span>Crafted for distinction • 100% Bespoke tailoring</span>
                 </div>
 
-                {/* Main Heading */}
                 <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] font-bold text-[#FFF5D6] leading-[1.2]">
                   Handmade Haute Couture{' '}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#E8B84B]">
@@ -183,12 +178,10 @@ const NewHome = () => {
                   For You
                 </h2>
 
-                {/* Subtitle description */}
                 <p className="text-xs sm:text-sm md:text-[15px] text-[#E8E0CC]/85 font-normal leading-relaxed max-w-2xl">
                   Every garment is master-measured, hand-cut from premier Italian Loro Piana wools & silks, and handcrafted over 80+ hours of artisan tailoring for unmatched elegance.
                 </p>
 
-                {/* Feature Chips with Micro-Icons */}
                 <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-2">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-[#C9A84C]/35 text-xs font-medium text-[#FFF5D6] backdrop-blur-sm">
                     <Scissors className="w-3.5 h-3.5 text-[#C9A84C]" />
@@ -209,7 +202,6 @@ const NewHome = () => {
                 </div>
               </div>
 
-              {/* Action Button */}
               <div className="relative z-10 shrink-0 w-full sm:w-auto pt-2 lg:pt-0">
                 <motion.button
                   whileHover={{ scale: 1.03 }}
@@ -233,7 +225,6 @@ const NewHome = () => {
             </div>
           </div>
 
-          {/* ═══ EXPANDABLE BESPOKE ATELIER STUDIO (ONE UNIFIED SECTION) ═══ */}
           <AnimatePresence>
             {isBespokeSliderOpen && (
               <motion.div
@@ -244,7 +235,7 @@ const NewHome = () => {
                 className="overflow-hidden"
               >
                 <div className="px-5 sm:px-8 md:px-10 lg:px-12 pt-0 pb-6 sm:pb-10 relative">
-                  {/* Subtle Grid Accent Pattern */}
+
                   <div
                     className="absolute inset-0 opacity-[0.03] pointer-events-none"
                     style={{
@@ -253,7 +244,6 @@ const NewHome = () => {
                     }}
                   />
 
-                  {/* Modern Stepper / Progress Breadcrumbs */}
                   <div className="relative z-10 mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <button
@@ -308,7 +298,7 @@ const NewHome = () => {
                   </div>
 
                   <AnimatePresence mode="wait">
-                    {/* STEP 1: MAIN CARD (VAEROX LUXURY & STANDARD) */}
+
                     {bespokeStep === 'main' && (
                       <motion.div
                         key="bespoke-step-main"
@@ -324,7 +314,7 @@ const NewHome = () => {
                           onClick={() => setBespokeStep('gender')}
                           className="group relative rounded-2xl md:rounded-3xl overflow-hidden cursor-pointer bg-black/40 hover:bg-black/60 shadow-[0_10px_35px_rgba(0,0,0,0.6)] transition-all duration-500 flex flex-col md:flex-row items-stretch"
                         >
-                          {/* Left: Image with seamless edge blend */}
+
                           <div className="relative w-full md:w-[46%] min-h-[240px] md:min-h-[300px] overflow-hidden shrink-0 bg-[#0F0D09]">
                             <img
                               src={(typeof siteAssets.premiumCardImage === 'string' ? siteAssets.premiumCardImage : siteAssets.premiumCardImage?.url) || "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=75"}
@@ -343,7 +333,6 @@ const NewHome = () => {
                             </div>
                           </div>
 
-                          {/* Right: Text Content */}
                           <div className="relative flex-1 p-6 sm:p-7 md:p-8 bg-[#0F0D09] flex flex-col justify-between z-10 md:-ml-1">
                             <div>
                               <div className="inline-block text-xs font-semibold text-[#C9A84C] mb-2">
@@ -356,7 +345,6 @@ const NewHome = () => {
                                 Explore <strong className="text-[#FFF5D6] font-semibold">Vaerox Standard</strong> (full pair custom stitch tailored to your exact measurements) & <strong className="text-[#C9A84C] font-semibold">Vaerox Luxury</strong> (look-alike executive persona outfits for CEOs, Managers, Teachers, Lawyers, Doctors, and Artists).
                               </p>
 
-                              {/* Highlight chips */}
                               <div className="grid grid-cols-2 gap-2 mb-5">
                                 <div className="p-2.5 rounded-xl bg-black/60 border border-[#C9A84C]/25 text-xs text-[#FFF5D6] font-medium flex items-center gap-2">
                                   <Scissors className="w-3.5 h-3.5 text-[#C9A84C] shrink-0" />
@@ -383,7 +371,6 @@ const NewHome = () => {
                       </motion.div>
                     )}
 
-                    {/* STEP 2: GENDER SELECTION (Men's vs Women's) */}
                     {bespokeStep === 'gender' && (
                       <motion.div
                         key="bespoke-step-gender"
@@ -407,7 +394,7 @@ const NewHome = () => {
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-                          {/* Men's Option */}
+
                           <motion.div
                             whileHover={{ y: -5, scale: 1.01 }}
                             whileTap={{ scale: 0.985 }}
@@ -456,7 +443,6 @@ const NewHome = () => {
                             </div>
                           </motion.div>
 
-                          {/* Women's Option */}
                           <motion.div
                             whileHover={{ y: -5, scale: 1.01 }}
                             whileTap={{ scale: 0.985 }}
@@ -508,7 +494,6 @@ const NewHome = () => {
                       </motion.div>
                     )}
 
-                    {/* STEP 3: TIER SELECTION (VAEROX Standard vs VAEROX Luxury) */}
                     {bespokeStep === 'tier' && (
                       <motion.div
                         key="bespoke-step-tier"
@@ -532,7 +517,7 @@ const NewHome = () => {
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
-                          {/* Card 1: VAEROX Standard */}
+
                           <motion.div
                             whileHover={{ y: -5, scale: 1.01 }}
                             whileTap={{ scale: 0.985 }}
@@ -583,7 +568,6 @@ const NewHome = () => {
                             </div>
                           </motion.div>
 
-                          {/* Card 2: VAEROX Luxury */}
                           <motion.div
                             whileHover={{ y: -5, scale: 1.01 }}
                             whileTap={{ scale: 0.985 }}
@@ -642,7 +626,6 @@ const NewHome = () => {
         </motion.div>
       </section>
 
-      {/* ═══ DELIVERY, SUPPORT, QUALITY & PAYMENT DETAILS SECTION ═══ */}
       <section className="py-12 md:py-24 border-t border-[#26241E] bg-[#050505]">
         <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
           <motion.div
@@ -688,7 +671,6 @@ const NewHome = () => {
         </div>
       </section>
 
-      {/* ═══ FAQ SECTION ═══ */}
       <FAQSection />
     </div>
   )

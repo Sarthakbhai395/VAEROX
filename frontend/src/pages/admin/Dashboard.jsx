@@ -65,11 +65,9 @@ const AdminDashboard = () => {
   const [replyModalQuery, setReplyModalQuery] = useState(null)
   const [replyText, setReplyText] = useState('')
 
-  // Cancel Order Modal States
   const [cancelModalOrder, setCancelModalOrder] = useState(null)
   const [cancellationReason, setCancellationReason] = useState('')
 
-  // Order status management
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     const updated = orders.map(ord => ord.id === orderId ? { ...ord, orderStatus: newStatus } : ord)
     setOrders(updated)
@@ -96,7 +94,6 @@ const AdminDashboard = () => {
       await paymentAPI.updateOrderStatus(orderId, { orderStatus: 'Cancelled', cancelReason: reasonText }, token)
     }
 
-    // Send inbox notification to user inbox
     const inboxMessages = JSON.parse(localStorage.getItem('vaerox_user_inbox_messages') || '[]')
     const newMessage = {
       id: `MSG-${Date.now()}`,
@@ -120,13 +117,11 @@ const AdminDashboard = () => {
     setTimeout(() => setSuccess(''), 4000)
   }
 
-  // Search query states
   const [searchProductQuery, setSearchProductQuery] = useState('')
   const [searchUserQuery, setSearchUserQuery] = useState('')
   const [searchOrderQuery, setSearchOrderQuery] = useState('')
   const [searchQueryText, setSearchQueryText] = useState('')
 
-  // Fetch orders placed by real users upon checkout/payment (synced from MongoDB + localStorage)
   const fetchOrders = async (token) => {
     let dbOrders = []
     if (token) {
@@ -136,7 +131,7 @@ const AdminDashboard = () => {
           dbOrders = res.data
         }
       } catch (e) {
-        // Fallback to local orders below
+
       }
     }
 
@@ -146,10 +141,10 @@ const AdminDashboard = () => {
       try {
         const parsed = JSON.parse(stored)
         localOrders = Array.isArray(parsed)
-          ? parsed.filter(ord => 
-              ord.id !== 'VRX-849201' && 
-              ord.id !== 'VRX-639102' && 
-              ord.user?.email !== 'vikram.sharma@executive.com' && 
+          ? parsed.filter(ord =>
+              ord.id !== 'VRX-849201' &&
+              ord.id !== 'VRX-639102' &&
+              ord.user?.email !== 'vikram.sharma@executive.com' &&
               ord.user?.email !== 'ananya.roy@atelier.io'
             )
           : []
@@ -171,7 +166,7 @@ const AdminDashboard = () => {
     try {
       localStorage.setItem('vaerox_admin_orders', JSON.stringify(deduplicated))
     } catch (e) {
-      // Ignore storage quota errors
+
     }
   }
 
@@ -183,12 +178,10 @@ const AdminDashboard = () => {
         setCustomFitsCount(Array.isArray(res.data) ? res.data.length : 0)
       }
     } catch (e) {
-      // Silent count refresh failure
+
     }
   }
 
-
-  // Product edit form state
   const [productData, setProductData] = useState({
     name: '',
     description: '',
@@ -197,7 +190,6 @@ const AdminDashboard = () => {
     category: 'standard-men',
   })
 
-  // Add Product form state
   const [newProductForm, setNewProductForm] = useState({
     name: '',
     image: '',
@@ -208,12 +200,11 @@ const AdminDashboard = () => {
     description: '',
     price: '',
     discount: '0',
-    tier: 'standard', // 'standard' | 'premium'
-    gender: 'men', // 'men' | 'women'
+    tier: 'standard',
+    gender: 'men',
     role: 'CEO',
   })
 
-  // Fetch products
   const fetchProducts = async (token, silent = false) => {
     try {
       if (!silent) {
@@ -231,7 +222,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Fetch users
   const fetchUsers = async (token, silent = false) => {
     try {
       if (!silent) {
@@ -251,7 +241,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Fetch activities
   const fetchActivities = async (token, silent = false) => {
     try {
       if (!silent) {
@@ -269,7 +258,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Fetch contact queries
   const fetchContactQueries = async (token, silent = false) => {
     try {
       if (!silent) {
@@ -287,7 +275,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Handle admin reply submit
   const handleSendReply = async (e) => {
     e.preventDefault()
     if (!replyModalQuery || !replyText.trim()) return
@@ -327,7 +314,6 @@ const AdminDashboard = () => {
         return
       }
 
-      // Verify session before firing parallel admin requests on initial mount
       if (!isSilent) {
         try {
           const authCheck = await fetch(`${import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:5000' : 'https://vaerox.onrender.com')}/api/auth/me`, {
@@ -342,7 +328,7 @@ const AdminDashboard = () => {
             return
           }
         } catch {
-          // Proceed if network check is transiently unavailable
+
         }
       }
 
@@ -389,7 +375,6 @@ const AdminDashboard = () => {
     navigate('/login', { replace: true })
   }
 
-  // Local PC Image Upload Handler for Add Product with auto-compression
   const handleProductImageUpload = async (e, targetKey = 'image') => {
     const file = e.target.files[0]
     if (!file) return
@@ -406,7 +391,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Handle Add Product Submit
   const handleCreateProductSubmit = async (e) => {
     e.preventDefault()
     if (!newProductForm.name || !newProductForm.price) return
@@ -481,7 +465,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Handle delete product
   const handleDeleteProduct = async (productId) => {
     if (window.confirm('Are you sure you want to delete this product?')) {
       try {
@@ -501,7 +484,6 @@ const AdminDashboard = () => {
     }
   }
 
-  // Handle block/unblock user
   const handleBlockUser = async (userId) => {
     try {
       setLoading(true)
@@ -792,7 +774,7 @@ const AdminDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6 text-[#E8E0CC]"
           >
-            {/* Header & Search */}
+
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#0A0A0A] p-6 rounded-2xl border border-[#26241E] shadow-xl">
               <div>
                 <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif block">
@@ -815,7 +797,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Orders Cards List */}
             {filteredOrders.length > 0 ? (
               <div className="space-y-6">
                 {filteredOrders.map((ord) => (
@@ -825,7 +806,7 @@ const AdminDashboard = () => {
                     animate={{ opacity: 1, y: 0 }}
                     className="bg-[#0A0A0A] border border-[#26241E] hover:border-[#C9A84C]/40 rounded-3xl p-6 shadow-2xl transition-all"
                   >
-                    {/* Top Row: Order Header */}
+
                     <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#26241E] mb-6">
                       <div className="flex items-center gap-3">
                         <span className="bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider">
@@ -846,10 +827,8 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Middle Grid: User Details + Product Details */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                      {/* 1. USER & SHIPPING DETAILS */}
                       <div className="lg:col-span-5 bg-[#121212] p-5 rounded-2xl border border-[#26241E]">
                         <h4 className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-3 font-serif flex items-center gap-2">
                           <Users className="w-4 h-4 text-[#C9A84C]" />
@@ -878,7 +857,6 @@ const AdminDashboard = () => {
                         </div>
                       </div>
 
-                      {/* 2. ORDERED PRODUCTS & SIZE DETAILS */}
                       <div className="lg:col-span-7 bg-[#121212] p-5 rounded-2xl border border-[#26241E]">
                         <h4 className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-3 font-serif flex items-center gap-2">
                           <ShoppingBag className="w-4 h-4 text-[#C9A84C]" />
@@ -913,7 +891,6 @@ const AdminDashboard = () => {
                                 </span>
                               </div>
 
-                              {/* DISPLAY CUSTOM BODY MEASUREMENTS IF FILLED BY USER */}
                               {it.customMeasurements && (
                                 <div className="mt-2 text-[10px] bg-[#121212] p-2.5 rounded-lg border border-[#C9A84C]/30 text-[#FFF5D6] font-mono grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                   <div><span className="text-[#A39E93] block text-[8.5px]">CHEST:</span> {it.customMeasurements.chest}"</div>
@@ -931,7 +908,6 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Cancellation Reason Notice if Cancelled */}
                     {ord.cancelReason && (
                       <div className="mt-4 p-3 bg-rose-950/20 border border-rose-900/40 rounded-xl text-xs text-rose-300">
                         <span className="font-bold text-[10px] uppercase font-serif block text-rose-400 mb-0.5">Cancellation Reason Provided to User:</span>
@@ -939,7 +915,6 @@ const AdminDashboard = () => {
                       </div>
                     )}
 
-                    {/* Bottom Row: Status Controls & Cancel Button */}
                     <div className="mt-6 pt-4 border-t border-[#26241E] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-serif text-[#A39E93] uppercase">Current Order Status:</span>
@@ -970,7 +945,6 @@ const AdminDashboard = () => {
                           </button>
                         ))}
 
-                        {/* CANCEL ORDER BUTTON */}
                         <button
                           onClick={() => {
                             setCancelModalOrder(ord)
@@ -1012,7 +986,7 @@ const AdminDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-6 text-[#E8E0CC]"
           >
-            {/* Header & Search */}
+
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#0A0A0A] p-6 rounded-2xl border border-[#26241E] shadow-xl">
               <div>
                 <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest font-serif block">
@@ -1038,7 +1012,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Queries Grid/List */}
             {filteredQueries.length > 0 ? (
               <div className="space-y-4">
                 {filteredQueries.map((q) => (
@@ -1080,7 +1053,6 @@ const AdminDashboard = () => {
                       </div>
                     </div>
 
-                    {/* Admin Reply Section */}
                     {q.isReplied && q.replyMessage ? (
                       <div className="mt-2 bg-[#1A1813] border border-[#C9A84C]/30 p-4 rounded-xl space-y-1">
                         <div className="flex items-center justify-between text-[10px] text-[#C9A84C] font-bold uppercase tracking-wider font-serif">
@@ -1138,9 +1110,9 @@ const AdminDashboard = () => {
             animate={{ opacity: 1, y: 0 }}
             className="space-y-8 text-[#E8E0CC]"
           >
-            {/* Grid Stats */}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {/* Products Card */}
+
               <motion.div
                 whileHover={{ y: -4 }}
                 className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-5 flex items-center justify-between shadow-xl"
@@ -1159,7 +1131,6 @@ const AdminDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Users Card */}
               <motion.div
                 whileHover={{ y: -4 }}
                 className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-5 flex items-center justify-between shadow-xl"
@@ -1178,7 +1149,6 @@ const AdminDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Customer Orders Card */}
               <motion.div
                 whileHover={{ y: -4 }}
                 onClick={() => setActiveSection('orders')}
@@ -1198,7 +1168,6 @@ const AdminDashboard = () => {
                 </div>
               </motion.div>
 
-              {/* Hero Banners Card */}
               <motion.div
                 whileHover={{ y: -4 }}
                 className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-5 flex items-center justify-between shadow-xl"
@@ -1216,7 +1185,6 @@ const AdminDashboard = () => {
               </motion.div>
             </div>
 
-            {/* Administrative Shortcuts */}
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-6 shadow-xl">
               <h2 className="text-base font-bold text-[#FFF5D6] mb-4 flex items-center gap-2 font-serif uppercase tracking-wider">
                 <FileText className="w-5 h-5 text-[#C9A84C]" />
@@ -1254,7 +1222,6 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* RECENT CUSTOMER ORDERS OVERVIEW */}
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-2xl p-6 shadow-xl">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-base font-bold text-[#FFF5D6] flex items-center gap-2 font-serif uppercase tracking-wider">
@@ -1302,7 +1269,7 @@ const AdminDashboard = () => {
 
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC] flex select-none">
-      {/* Sidebar Navigation */}
+
       <Sidebar
         activeSection={activeSection}
         setActiveSection={setActiveSection}
@@ -1318,7 +1285,6 @@ const AdminDashboard = () => {
         }}
       />
 
-      {/* Main Frame */}
       <div className="flex-1 flex flex-col min-w-0 relative">
         <header className="bg-[#0A0A0A] border-b border-[#26241E] shadow-2xl sticky top-0 z-30">
           <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
@@ -1348,7 +1314,6 @@ const AdminDashboard = () => {
           {renderContent()}
         </main>
 
-        {/* Add Product Modal */}
         {showAddProductModal && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[100] p-4">
             <motion.div
@@ -1372,7 +1337,7 @@ const AdminDashboard = () => {
               </div>
 
               <form onSubmit={handleCreateProductSubmit} className="space-y-4">
-                {/* Product Name */}
+
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     Product Name *
@@ -1387,7 +1352,6 @@ const AdminDashboard = () => {
                   />
                 </div>
 
-                {/* Local PC Image Upload */}
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1 flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
@@ -1412,7 +1376,7 @@ const AdminDashboard = () => {
                       <span className="text-[10px] text-emerald-400 font-bold px-2">✓ Image uploaded from PC (compressed)</span>
                     )}
                   </div>
-                  {/* Preview */}
+
                   {newProductForm.image && (
                     <div className="mt-2 flex items-center gap-3 bg-black p-2 rounded-xl border border-[#26241E]">
                       <img src={newProductForm.image} alt="Preview" className="w-14 h-14 object-cover rounded-lg border border-[#26241E]" onError={(e) => { e.target.style.display = 'none' }} />
@@ -1421,7 +1385,6 @@ const AdminDashboard = () => {
                   )}
                 </div>
 
-                {/* 4 Sub-Product Images Upload (Admin Upload for Product Gallery) */}
                 <div className="bg-[#121212] p-4 rounded-2xl border border-[#26241E]">
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-2 font-serif">
                     4 Sub-Product Gallery Images (Optional Sub Views)
@@ -1456,7 +1419,6 @@ const AdminDashboard = () => {
                   </div>
                 </div>
 
-                {/* Description */}
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     Description *
@@ -1471,7 +1433,6 @@ const AdminDashboard = () => {
                   />
                 </div>
 
-                {/* Price & Discount */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
@@ -1504,7 +1465,6 @@ const AdminDashboard = () => {
                   </div>
                 </div>
 
-                {/* Main Collection Category Selection */}
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     Select Main Collection Category *
@@ -1518,7 +1478,6 @@ const AdminDashboard = () => {
                   </select>
                 </div>
 
-                {/* Sub-Tier (VAEROX Premium) */}
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     VAEROX Premium Sub-Tier *
@@ -1533,7 +1492,6 @@ const AdminDashboard = () => {
                   </select>
                 </div>
 
-                {/* Gender Category */}
                 <div>
                   <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     Gender Category *
@@ -1548,7 +1506,6 @@ const AdminDashboard = () => {
                   </select>
                 </div>
 
-                {/* Role Sub-Category (ONLY FOR VAEROX LUXURY) */}
                 {newProductForm.collectionMode === 'premium' && newProductForm.tier === 'luxury' && (
                   <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
@@ -1588,7 +1545,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Reply to Query Modal */}
         {replyModalQuery && (
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[100] p-4">
             <motion.div
@@ -1653,7 +1609,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* ADMIN ORDER CANCELLATION REASON MODAL */}
         {cancelModalOrder && (
           <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
             <motion.div
@@ -1720,7 +1675,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Notifications Toast */}
         <div className="fixed bottom-5 right-5 z-[200]">
           <AnimatePresence>
             {success && (

@@ -1,23 +1,19 @@
 const Activity = require('../models/Activity');
 const User = require('../models/User');
 
-// @desc    Get recent activities
-// @route   GET /api/activities
-// @access  Private/Admin
 exports.getActivities = async (req, res, next) => {
   try {
-    // Get last 10 activities, sorted by most recent first
+
     const activities = await Activity.find()
       .sort({ timestamp: -1 })
       .limit(10)
       .populate('admin', 'name email')
       .exec();
 
-    // Format activities for frontend
     const formattedActivities = activities.map(activity => {
       let actionText = '';
       let targetText = '';
-      
+
       switch (activity.action) {
         case 'CREATE_PRODUCT':
           actionText = 'created a new product';

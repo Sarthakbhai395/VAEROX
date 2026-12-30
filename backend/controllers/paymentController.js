@@ -47,9 +47,6 @@ const formatOrderForClient = (order) => ({
   cancelReason: order.cancelReason || ''
 });
 
-// @desc    Verify Razorpay payment & persist Order + confirmed Custom Fit records
-// @route   POST /api/payment/verify
-// @access  Public (uses optionalAuth to link authenticated user)
 exports.verifyPayment = async (req, res, next) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderData } = req.body;
@@ -69,7 +66,6 @@ exports.verifyPayment = async (req, res, next) => {
       });
     }
 
-    // Create the expected signature
     const expectedSignature = crypto
       .createHmac('sha256', key_secret)
       .update(razorpay_order_id + '|' + razorpay_payment_id)
@@ -90,7 +86,7 @@ exports.verifyPayment = async (req, res, next) => {
     let customFitCount = 0;
 
     if (orderData && orderData.user && Array.isArray(orderData.items) && orderData.items.length > 0) {
-      // Resolve customer user record
+
       let customerUser = req.user || null;
       if (!customerUser && orderData.user.email) {
         customerUser = await User.findOne({ email: String(orderData.user.email).trim().toLowerCase() });
@@ -98,7 +94,6 @@ exports.verifyPayment = async (req, res, next) => {
 
       const resolvedOrderId = orderData.id || razorpay_order_id;
 
-      // Idempotency check so duplicate verify requests never duplicate orders/custom fits
       savedOrder = await Order.findOne({
         $or: [{ orderId: resolvedOrderId }, { paymentId: razorpay_payment_id }]
       });
@@ -119,7 +114,6 @@ exports.verifyPayment = async (req, res, next) => {
 
           const isCustomFit = item.size === 'Custom Fit' || item.sizeType === 'custom';
 
-          // Fallback to user's DB cart item customMeasurements if omitted on client payload
           let rawMeasurements = item.customMeasurements || null;
           if (isCustomFit && !rawMeasurements && customerUser && Array.isArray(customerUser.cart)) {
             const matchedCartItem = customerUser.cart.find(
@@ -239,7 +233,6 @@ exports.verifyPayment = async (req, res, next) => {
           orderStatus: 'Processing'
         });
 
-        // Create CustomFitRecord entries ONLY after verified successful checkout
         for (const cf of pendingCustomFitPayloads) {
           const existingRecord = await CustomFitRecord.findOne({ uniqueKey: cf.uniqueKey });
           if (!existingRecord) {
@@ -321,15 +314,11 @@ exports.verifyPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Create Razorpay order
-// @route   POST /api/payment/order
-// @access  Public
 exports.createOrder = async (req, res, next) => {
   try {
     const { amount, currency = 'INR' } = req.body;
 
-    // Validate amount
-    const validatedAmount = Math.round(parseFloat(amount) * 100); // Convert to paise
+    const validatedAmount = Math.round(parseFloat(amount) * 100);
     if (!validatedAmount || validatedAmount <= 0) {
       return res.status(400).json({
         success: false,
@@ -359,9 +348,6 @@ exports.createOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Get all verified orders for Admin Panel
-// @route   GET /api/payment/orders/admin
-// @access  Private/Admin
 exports.getAdminOrders = async (req, res) => {
   try {
     const orders = await Order.find().sort({ createdAt: -1 });
@@ -379,9 +365,6 @@ exports.getAdminOrders = async (req, res) => {
   }
 };
 
-// @desc    Get logged-in user's orders
-// @route   GET /api/payment/orders/my
-// @access  Private
 exports.getMyOrders = async (req, res) => {
   try {
     const orders = await Order.find({
@@ -405,9 +388,6 @@ exports.getMyOrders = async (req, res) => {
   }
 };
 
-// @desc    Update order status (and sync associated CustomFitRecord orderStatus)
-// @route   PATCH /api/payment/orders/admin/:orderId/status
-// @access  Private/Admin
 exports.updateAdminOrderStatus = async (req, res) => {
   try {
     const { orderStatus, cancelReason } = req.body;

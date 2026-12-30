@@ -11,11 +11,9 @@ const router = express.Router();
 
 const { protect, authorize, optionalAuth } = require('../middleware/auth');
 
-// Public routes (but can optionally use authentication)
 router.route('/')
   .post(optionalAuth, createContactMessage);
 
-// Private routes
 router.route('/')
   .get(protect, authorize('admin'), getContactMessages);
 

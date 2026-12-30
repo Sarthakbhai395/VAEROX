@@ -13,9 +13,8 @@ const Wishlist = () => {
   const { wishlistItems, removeFromWishlist, loading } = useWishlist()
   const { addToCart } = useCart()
   const { user } = useAuth()
-  const [activeFilter, setActiveFilter] = useState('all') // 'all' or 'offers'
+  const [activeFilter, setActiveFilter] = useState('all')
 
-  // Check if user is admin or seller
   if (user && (user.role === 'admin' || user.role === 'seller')) {
     return <RestrictedAccess />
   }
@@ -24,11 +23,10 @@ const Wishlist = () => {
     try {
       await addToCart(product)
     } catch (error) {
-      // Handled by context
+
     }
   }
 
-  // Filter items based on active pill
   const filteredItems = wishlistItems.filter(item => {
     const product = item?.product || item
     if (activeFilter === 'offers') {
@@ -37,7 +35,6 @@ const Wishlist = () => {
     return true
   })
 
-  // Show loading state
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center text-[#E8E0CC]">
@@ -53,7 +50,6 @@ const Wishlist = () => {
     )
   }
 
-  // Motion variants for list container
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
@@ -82,7 +78,7 @@ const Wishlist = () => {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
             >
-              {/* Pulsating Heart Icon */}
+
               <motion.div
                 className="w-20 h-20 bg-[#141414] border border-[#C9A84C]/40 rounded-full flex items-center justify-center mx-auto mb-6 relative shadow-xl"
                 animate={{ scale: [1, 1.1, 1] }}
@@ -108,7 +104,6 @@ const Wishlist = () => {
           ) : (
             <div className="space-y-4">
 
-              {/* Quick filter pills */}
               <div className="flex gap-2 items-center">
                 <button
                   onClick={() => setActiveFilter('all')}
@@ -130,14 +125,13 @@ const Wishlist = () => {
                 </button>
               </div>
 
-              {/* Main Panel */}
               <motion.div
                 className="bg-[#0A0A0A] rounded-2xl shadow-2xl overflow-hidden border border-[#26241E]"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* Header */}
+
                 <div className="px-5 py-4 sm:px-6 sm:py-5 border-b border-[#26241E] flex items-center justify-between">
                   <h1 className="text-base sm:text-lg font-serif font-bold text-[#FFF5D6]">
                     My Wishlist <span className="text-[#C9A84C] font-semibold text-sm">({filteredItems.length})</span>
@@ -153,7 +147,6 @@ const Wishlist = () => {
                   </button>
                 </div>
 
-                {/* List Container with Staggered Animations */}
                 <motion.div
                   className="divide-y divide-[#26241E]"
                   variants={containerVariants}

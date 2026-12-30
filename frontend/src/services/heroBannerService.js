@@ -1,5 +1,3 @@
-// Service for managing Admin-controlled sliding hero banners
-
 const INITIAL_BANNERS = [
   {
     id: 'hero-1',

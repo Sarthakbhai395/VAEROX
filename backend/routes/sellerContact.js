@@ -1,6 +1,6 @@
 const express = require('express');
-const { 
-  getSellerContactMessages, 
+const {
+  getSellerContactMessages,
   sendContactResponse,
   getSellerContactResponses,
   deleteContactMessage
@@ -10,7 +10,6 @@ const router = express.Router();
 
 const { protect, authorize } = require('../middleware/auth');
 
-// Seller contact routes (protected for sellers)
 router.route('/')
   .get(protect, authorize('seller'), getSellerContactMessages);
 
@@ -20,7 +19,6 @@ router.route('/:id/response')
 router.route('/responses')
   .get(protect, authorize('seller'), getSellerContactResponses);
 
-// Add delete route
 router.route('/:id')
   .delete(protect, authorize('seller'), deleteContactMessage);
 

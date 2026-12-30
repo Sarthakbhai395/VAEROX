@@ -105,7 +105,7 @@ export const SiteAssetsManager = () => {
 
   return (
     <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl p-6 sm:p-8 shadow-2xl text-[#E8E0CC] space-y-6">
-      {/* Top Header */}
+
       <div className="flex justify-between items-center flex-wrap gap-4 border-b border-[#26241E] pb-5">
         <div>
           <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest block font-serif">
@@ -139,7 +139,6 @@ export const SiteAssetsManager = () => {
         </motion.div>
       )}
 
-      {/* Asset Manager Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {assetConfigs.map((cfg) => {
           const currentUrl = assets[cfg.key] || ''
@@ -151,7 +150,7 @@ export const SiteAssetsManager = () => {
               className="bg-[#121212] border border-[#26241E] hover:border-[#C9A84C]/40 rounded-2xl p-5 space-y-4 shadow-xl transition-all duration-300 flex flex-col justify-between"
             >
               <div className="space-y-3">
-                {/* Meta details */}
+
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <span className="text-[9px] font-extrabold text-[#C9A84C] uppercase tracking-wider bg-[#0A0A0A] px-2 py-0.5 rounded border border-[#26241E]">
@@ -162,7 +161,6 @@ export const SiteAssetsManager = () => {
                   </div>
                 </div>
 
-                {/* Preview Image Box */}
                 <div className="relative h-44 w-full bg-[#0A0A0A] border border-[#26241E] rounded-xl overflow-hidden flex items-center justify-center group">
                   {currentUrl ? (
                     <img
@@ -187,7 +185,6 @@ export const SiteAssetsManager = () => {
                   </div>
                 </div>
 
-                {/* Direct Image URL input */}
                 <div>
                   <label className="block text-[10px] font-bold text-[#C9A84C] uppercase tracking-wider mb-1">
                     Image URL Address
@@ -202,7 +199,6 @@ export const SiteAssetsManager = () => {
                 </div>
               </div>
 
-              {/* Upload & Save Action controls */}
               <div className="flex items-center gap-2 pt-2 border-t border-[#26241E]">
                 <label className="flex-1 cursor-pointer bg-[#0A0A0A] hover:bg-[#1A1A1A] text-[#E8E0CC] border border-[#26241E] hover:border-[#C9A84C]/40 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1.5">
                   <Upload size={13} className="text-[#C9A84C]" />

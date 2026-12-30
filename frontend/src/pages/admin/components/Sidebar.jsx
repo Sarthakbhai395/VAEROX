@@ -96,13 +96,13 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
 
   const renderSidebarContent = (isMobileView = false) => (
     <>
-      {/* Sidebar Header */}
+
       <div className="p-5 border-b border-[#26241E] flex justify-between items-center bg-black">
         <div>
           <h1 className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] font-serif uppercase tracking-wider">Admin Panel</h1>
           <p className="text-[#E8E0CC]/60 text-[10px] uppercase tracking-widest mt-0.5">Management Dashboard</p>
         </div>
-        {/* Close button for mobile drawer */}
+
         {isMobileView && (
           <button
             onClick={() => setIsOpen(false)}
@@ -115,7 +115,6 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
         )}
       </div>
 
-      {/* Navigation Menu */}
       <nav className="flex-1 py-6 px-3 overflow-y-auto bg-black">
         <ul className="space-y-1.5">
           {menuItems.map((item) => (
@@ -126,7 +125,7 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
                   e.preventDefault()
                   setActiveSection(item.id)
                   if (isMobileView) {
-                    setIsOpen(false) // Close drawer on selection on mobile
+                    setIsOpen(false)
                   }
                 }}
                 className={`flex items-center px-4 py-3 text-xs font-bold uppercase tracking-wider rounded-lg transition-all duration-200 ${activeSection === item.id
@@ -152,7 +151,6 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
         </ul>
       </nav>
 
-      {/* Logout Section */}
       <div className="p-4 border-t border-[#26241E] bg-black">
         <button
           onClick={handleLogout}
@@ -169,16 +167,15 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
 
   return (
     <>
-      {/* Desktop Sidebar (static, always visible on md screens and larger) */}
+
       <div className="hidden md:flex z-[40] w-64 bg-black border-r border-[#26241E] text-[#E8E0CC] flex-col h-[calc(100vh-4rem)] sticky top-16">
         {renderSidebarContent(false)}
       </div>
 
-      {/* Mobile Sidebar (animated drawer sliding from the right) */}
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop */}
+
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -188,7 +185,6 @@ const Sidebar = ({ activeSection, setActiveSection, handleLogout, isOpen, setIsO
               onClick={() => setIsOpen(false)}
             />
 
-            {/* Drawer */}
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}

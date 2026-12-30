@@ -14,10 +14,9 @@ export const NotificationProvider = ({ children }) => {
   const addNotification = (message, type = 'success') => {
     const id = nextId++;
     const newNotification = { id, message, type };
-    
+
     setNotifications(prev => [...prev, newNotification]);
-    
-    // Auto remove notification after 3 seconds
+
     setTimeout(() => {
       removeNotification(id);
     }, 3000);

@@ -2,22 +2,18 @@ const Contact = require('../models/Contact');
 const User = require('../models/User');
 const ErrorResponse = require('../utils/errorResponse');
 
-// @desc    Create a new contact message
-// @route   POST /api/contact
-// @access  Public
 exports.createContactMessage = async (req, res, next) => {
   try {
     const { name, email, subject, message } = req.body;
 
     console.log('Creating contact message with req.user:', req.user);
 
-    // Create contact message
     const contact = await Contact.create({
       name,
       email,
       subject,
       message,
-      // Associate with user if logged in
+
       user: req.user ? req.user.id : undefined
     });
 
@@ -44,9 +40,6 @@ exports.createContactMessage = async (req, res, next) => {
   }
 };
 
-// @desc    Get all contact messages
-// @route   GET /api/contact
-// @access  Private (Admin only)
 exports.getContactMessages = async (req, res, next) => {
   try {
     const contacts = await Contact.find().populate('user', 'name email').sort({ createdAt: -1 });
@@ -64,15 +57,11 @@ exports.getContactMessages = async (req, res, next) => {
   }
 };
 
-// @desc    Get contact messages for a specific user
-// @route   GET /api/contact/user
-// @access  Private (User only)
 exports.getUserContactMessages = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const userEmail = req.user.email;
 
-    // Fetch original messages sent by user ID or email
     const userMessages = await Contact.find({
       $or: [{ user: userId }, { email: userEmail }]
     }).sort({ createdAt: -1 });
@@ -91,9 +80,6 @@ exports.getUserContactMessages = async (req, res, next) => {
   }
 };
 
-// @desc    Reply to a contact message
-// @route   PUT /api/contact/:id/reply
-// @access  Private (Admin only)
 exports.replyContactMessage = async (req, res, next) => {
   try {
     const { replyMessage } = req.body;
@@ -132,9 +118,6 @@ exports.replyContactMessage = async (req, res, next) => {
   }
 };
 
-// @desc    Debug all contacts
-// @route   GET /api/contact/debug
-// @access  Public
 exports.debugAllContacts = async (req, res, next) => {
   try {
     const contacts = await Contact.find().sort({ createdAt: -1 });

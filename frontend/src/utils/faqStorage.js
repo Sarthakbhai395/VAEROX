@@ -1,4 +1,3 @@
-// Global Dynamic FAQ Utility for Admin Management & Homepage Sync
 export const DEFAULT_FAQS = [
   {
     id: 'faq-1',

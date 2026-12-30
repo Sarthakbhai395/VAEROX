@@ -9,11 +9,9 @@ import { useWishlist } from '../../contexts/WishlistContext'
 const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
   const navigate = useNavigate()
   const { addToWishlist } = useWishlist()
-  
-  // Access product details from the nested product object (backend format) or directly (local format)
+
   const product = item?.product || item
-  
-  // Get the product ID (for navigation) and cart item target ID (supports multiple sizes of same product)
+
   const productId = product?._id || product?.id || item?._id || item?.id
   const cartActionId = item?._id || productId
   const selectedSize = item?.selectedSize || product?.selectedSize
@@ -22,13 +20,12 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
     (selectedSize === 'Custom Fit' || item?.selectedSizeType === 'custom') &&
     customMeasurements?.confirmed
 
-  const discountedPrice = product?.discount 
+  const discountedPrice = product?.discount
     ? product.price * (1 - product.discount / 100)
     : product?.price
 
   const totalPrice = discountedPrice * (item?.quantity || 1)
 
-  // Function to get proper image URL
   const getProductImageUrl = (product) => {
     return resolveProductImageUrl(product?.image);
   };
@@ -47,26 +44,24 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
       await addToWishlist(product)
       onRemove(cartActionId)
     } catch (error) {
-      // Handled by context
+
     }
   }
 
-  // Ensure we have a valid quantity
   const itemQuantity = item?.quantity || 1
 
   return (
     <div className="flex items-start p-4 sm:p-6 bg-[#0A0A0A] hover:bg-[#121212] transition-all duration-300 gap-4 sm:gap-6 border-b border-[#26241E] text-[#E8E0CC]">
-      
-      {/* Left Block: Image & Premium Quantity Control */}
+
       <div className="flex flex-col items-center flex-shrink-0 w-20 sm:w-28">
-        <div 
+        <div
           onClick={() => navigate(`/product/${productId}`)}
           className="w-20 h-20 sm:w-24 sm:h-24 bg-[#050505] rounded-2xl border border-[#26241E] flex items-center justify-center p-2 cursor-pointer hover:border-[#C9A84C] transition-all duration-300 relative group overflow-hidden"
         >
           {product?.image ? (
-            <img 
-              src={getProductImageUrl(product)} 
-              alt={product.name} 
+            <img
+              src={getProductImageUrl(product)}
+              alt={product.name}
               className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
               onError={(e) => {
                 e.target.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=200&h=150';
@@ -78,10 +73,9 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
             </svg>
           )}
         </div>
-        
-        {/* Quantity control pill */}
+
         <div className="flex items-center mt-3.5 bg-[#121212] border border-[#26241E] rounded-full overflow-hidden h-7 sm:h-8 w-20 sm:w-24 px-1 justify-between">
-          <motion.button 
+          <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={() => handleQuantityChange(itemQuantity - 1)}
             className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[#A39E93] hover:text-[#C9A84C] hover:bg-black border border-transparent transition-all duration-150 text-xs font-bold cursor-pointer select-none"
@@ -91,7 +85,7 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
           <span className="text-[11px] sm:text-xs font-bold text-[#E8E0CC] select-none w-5 text-center">
             {itemQuantity}
           </span>
-          <motion.button 
+          <motion.button
             whileTap={{ scale: 0.85 }}
             onClick={() => handleQuantityChange(itemQuantity + 1)}
             className="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[#A39E93] hover:text-[#C9A84C] hover:bg-black border border-transparent transition-all duration-150 text-xs font-bold cursor-pointer select-none"
@@ -100,11 +94,10 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
           </motion.button>
         </div>
       </div>
-      
-      {/* Right Block: Content Details & Actions */}
+
       <div className="flex-grow min-w-0 flex flex-col justify-between self-stretch">
         <div className="space-y-1 sm:space-y-1.5">
-          {/* Category Tag & Seller */}
+
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[9px] font-bold text-[#C9A84C] bg-[#C9A84C]/10 border border-[#C9A84C]/30 px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
               <Tag size={8} />
@@ -116,15 +109,13 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
             </span>
           </div>
 
-          {/* Product Title */}
-          <h3 
+          <h3
             onClick={() => navigate(`/product/${productId}`)}
             className="font-sans font-semibold text-xs sm:text-sm md:text-base text-[#E8E0CC] hover:text-[#FFF5D6] cursor-pointer transition-all duration-200 line-clamp-2 leading-snug pt-0.5"
           >
             {product?.name || 'Premium Product'}
           </h3>
-          
-          {/* Pricing Block */}
+
           <div className="flex items-center gap-2 pt-0.5 flex-wrap">
             <span className="font-bold text-sm sm:text-base text-[#C9A84C]">
               {formatCurrency(discountedPrice)}
@@ -157,19 +148,18 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
           )}
         </div>
 
-        {/* Action Row */}
         <div className="flex items-center justify-between border-t border-[#26241E] pt-2.5 mt-4 w-full gap-2">
-          {/* Subtotal shown on mobile */}
+
           <div className="text-left">
             <span className="text-[9px] font-bold text-[#A39E93] uppercase tracking-wide block sm:hidden">Subtotal</span>
             <span className="font-bold text-xs sm:text-sm text-[#FFF5D6]">
               {formatCurrency(totalPrice)}
             </span>
           </div>
-          
+
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Move to Wishlist */}
-            <motion.button 
+
+            <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleMoveToWishlist}
@@ -180,8 +170,7 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
               <span className="hidden xs:inline uppercase tracking-wider">Wishlist</span>
             </motion.button>
 
-            {/* Remove from Cart */}
-            <motion.button 
+            <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onRemove(cartActionId)}
@@ -194,7 +183,7 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
           </div>
         </div>
       </div>
-      
+
     </div>
   )
 }

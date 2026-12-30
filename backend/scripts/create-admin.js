@@ -4,14 +4,13 @@ require('dotenv').config();
 
 const createPredefinedAdmin = async () => {
   try {
-    // Connect to MongoDB
+
     await mongoose.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
     console.log('Connected to MongoDB');
 
-    // Check if admin already exists
-    const existingAdmin = await User.findOne({ 
+    const existingAdmin = await User.findOne({
       email: 'admin@gmail.com',
-      role: 'admin' 
+      role: 'admin'
     });
 
     if (existingAdmin) {
@@ -19,11 +18,10 @@ const createPredefinedAdmin = async () => {
       process.exit(0);
     }
 
-    // Create predefined admin user
     const adminUser = new User({
       name: 'Admin',
       email: 'admin@gmail.com',
-      password: '123456', // This will be hashed by the pre-save hook
+      password: '123456',
       role: 'admin',
       isBlocked: false
     });

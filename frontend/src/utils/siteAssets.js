@@ -1,4 +1,3 @@
-// Global Site Assets Utility for Dynamic Card & Banner Images
 export const DEFAULT_SITE_ASSETS = {
   classicCardImage: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=1000&q=80',
   premiumCardImage: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=80',

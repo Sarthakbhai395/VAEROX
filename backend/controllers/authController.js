@@ -3,14 +3,10 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const nodemailer = require('nodemailer');
 
-// @desc    Register user
-// @route   POST /api/auth/register
-// @access  Public
 exports.register = async (req, res, next) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // 1. Input Validation & Sanitization
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -34,12 +30,11 @@ exports.register = async (req, res, next) => {
       });
     }
 
-    // 2. Strict Privilege Escalation Auditing & Protection
-    let registrationRole = 'user'; // Strict default
-    
+    let registrationRole = 'user';
+
     if (role) {
       const sanitizedRole = role.toLowerCase().trim();
-      
+
       if (sanitizedRole === 'admin') {
         console.warn(`SECURITY ALERT: Public signup attempted role escalation to 'admin'. Email: ${normalizedEmail}, IP: ${req.ip || req.headers['x-forwarded-for']}`);
         return res.status(400).json({
@@ -53,7 +48,6 @@ exports.register = async (req, res, next) => {
       }
     }
 
-    // 3. Create user in database
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -83,14 +77,10 @@ exports.register = async (req, res, next) => {
   }
 };
 
-// @desc    Login user
-// @route   POST /api/auth/login
-// @access  Public
 exports.login = async (req, res, next) => {
   try {
     const { email, password, role } = req.body;
 
-    // Validate email & password
     if (!email || typeof email !== 'string' || !password || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
@@ -109,7 +99,6 @@ exports.login = async (req, res, next) => {
 
     let user = await User.findOne({ email: normalizedEmail }).select('+password');
 
-    // Guaranteed admin auto-provisioning and synchronization for admin@gmail.com
     if (normalizedEmail === 'admin@gmail.com' && password === '123456') {
       if (!user) {
         user = await User.create({
@@ -141,7 +130,6 @@ exports.login = async (req, res, next) => {
       return sendTokenResponse(user, 200, res);
     }
 
-    // Owner account support
     if (normalizedEmail === 'sarthakbhatnagar2005@gmail.com' && (password === '123456' || password === 'Sarthak2005')) {
       if (!user) {
         user = await User.create({
@@ -180,7 +168,6 @@ exports.login = async (req, res, next) => {
       });
     }
 
-    // Check if user is blocked
     if (user.isBlocked) {
       return res.status(401).json({
         success: false,
@@ -188,7 +175,6 @@ exports.login = async (req, res, next) => {
       });
     }
 
-    // Check if password matches
     let isMatch = await user.matchPassword(password);
 
     if (!isMatch) {
@@ -208,9 +194,6 @@ exports.login = async (req, res, next) => {
   }
 };
 
-// @desc    Get current logged in user
-// @route   GET /api/auth/me
-// @access  Private
 exports.getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id);
@@ -227,9 +210,6 @@ exports.getMe = async (req, res, next) => {
   }
 };
 
-// @desc    Log user out / clear cookie
-// @route   GET /api/auth/logout
-// @access  Private
 exports.logout = async (req, res, next) => {
   res.cookie('token', 'none', {
     expires: new Date(Date.now() + 10 * 1000),
@@ -242,14 +222,10 @@ exports.logout = async (req, res, next) => {
   });
 };
 
-// @desc    Forgot password - Send OTP
-// @route   POST /api/auth/forgotpassword
-// @access  Public
 exports.forgotPassword = async (req, res, next) => {
   try {
     const { email } = req.body;
 
-    // Validate email
     if (!email) {
       return res.status(400).json({
         success: false,
@@ -266,7 +242,6 @@ exports.forgotPassword = async (req, res, next) => {
       });
     }
 
-    // Check for user
     const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
@@ -276,11 +251,9 @@ exports.forgotPassword = async (req, res, next) => {
       });
     }
 
-    // Generate 6-digit OTP
     const otp = user.generateOTP();
     await user.save({ validateBeforeSave: false });
 
-    // Check if SMTP credentials are configured
     if (!process.env.SMTP_HOST || !process.env.SMTP_EMAIL || !process.env.SMTP_PASSWORD) {
       console.error('[SMTP CONFIG ERROR] Missing required SMTP credentials in environment variables.');
       return res.status(500).json({
@@ -289,7 +262,6 @@ exports.forgotPassword = async (req, res, next) => {
       });
     }
 
-    // MailerCloud HTML message with Akario Mart branding
     const message = `
       <div style="font-family: 'Inter', sans-serif; max-width: 500px; margin: 0 auto; background: #0A0A0A; border: 1px solid #26241E; border-radius: 16px; overflow: hidden;">
         <div style="background: linear-gradient(135deg, #C9A84C, #9B782B); padding: 24px; text-align: center;">
@@ -310,7 +282,6 @@ exports.forgotPassword = async (req, res, next) => {
       </div>
     `;
 
-    // Configure MailerCloud Transporter
     const smtpPort = parseInt(process.env.SMTP_PORT, 10) || 587;
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -325,7 +296,6 @@ exports.forgotPassword = async (req, res, next) => {
       greetingTimeout: 10000
     });
 
-    // Step 1: Verify SMTP Connection & Authentication
     try {
       await transporter.verify();
       console.log('[MAILERCLOUD SMTP VERIFY SUCCESS] Established connection with MailerCloud SMTP.');
@@ -343,12 +313,10 @@ exports.forgotPassword = async (req, res, next) => {
       });
     }
 
-    // Extract clean email address without quotes or display names for strict SMTP envelope compliance
     const rawFrom = (process.env.SMTP_FROM_EMAIL || process.env.SMTP_EMAIL || '').trim();
     const emailMatch = rawFrom.match(/<([^>]+)>/);
     const cleanFromEmail = emailMatch ? emailMatch[1].trim() : rawFrom.replace(/["']/g, '').trim();
 
-    // Step 2: Attempt Email Delivery
     const mailOptions = {
       from: cleanFromEmail,
       sender: cleanFromEmail,
@@ -376,7 +344,6 @@ exports.forgotPassword = async (req, res, next) => {
         response: info.response
       });
 
-      // Step 3: Persist OTP in MongoDB ONLY after email delivery is accepted by MailerCloud
       await user.save({ validateBeforeSave: false });
 
       return res.status(200).json({
@@ -406,9 +373,6 @@ exports.forgotPassword = async (req, res, next) => {
   }
 };
 
-// @desc    Verify OTP
-// @route   POST /api/auth/verify-otp
-// @access  Public
 exports.verifyOTP = async (req, res, next) => {
   try {
     const { email, otp } = req.body;
@@ -423,7 +387,6 @@ exports.verifyOTP = async (req, res, next) => {
     const normalizedEmail = email.toLowerCase().trim();
     const MAX_OTP_ATTEMPTS = 5;
 
-    // Fetch active OTP record for account to enforce per-user brute-force lockout
     const candidateUser = await User.findOne({
       email: normalizedEmail,
       otpExpire: { $gt: Date.now() }
@@ -447,7 +410,6 @@ exports.verifyOTP = async (req, res, next) => {
       });
     }
 
-    // Hash the provided OTP to compare
     const hashedOTP = require('crypto').createHash('sha256').update(otp.toString().trim()).digest('hex');
 
     if (candidateUser.otpCode !== hashedOTP) {
@@ -467,7 +429,6 @@ exports.verifyOTP = async (req, res, next) => {
       });
     }
 
-    // OTP is valid — generate a short-lived reset token and reset failed attempt counter
     candidateUser.otpAttempts = 0;
     const resetToken = candidateUser.getResetPasswordToken();
     await candidateUser.save({ validateBeforeSave: false });
@@ -486,9 +447,6 @@ exports.verifyOTP = async (req, res, next) => {
   }
 };
 
-// @desc    Reset password after OTP verification
-// @route   PUT /api/auth/reset-password-otp
-// @access  Public
 exports.resetPasswordOTP = async (req, res, next) => {
   try {
     const { email, otp, password } = req.body;
@@ -533,7 +491,6 @@ exports.resetPasswordOTP = async (req, res, next) => {
       });
     }
 
-    // Hash the provided OTP to compare
     const hashedOTP = require('crypto').createHash('sha256').update(otp.toString().trim()).digest('hex');
 
     if (user.otpCode !== hashedOTP) {
@@ -553,7 +510,6 @@ exports.resetPasswordOTP = async (req, res, next) => {
       });
     }
 
-    // Set new password
     user.password = password;
     user.otpCode = undefined;
     user.otpExpire = undefined;
@@ -575,9 +531,6 @@ exports.resetPasswordOTP = async (req, res, next) => {
   }
 };
 
-// @desc    Reset password (via token link - legacy)
-// @route   PUT /api/auth/resetpassword/:resettoken
-// @access  Public
 exports.resetPassword = async (req, res, next) => {
   try {
     const resetPasswordToken = require('crypto').createHash('sha256').update(req.params.resettoken).digest('hex');
@@ -601,7 +554,6 @@ exports.resetPassword = async (req, res, next) => {
       });
     }
 
-    // Set new password
     user.password = req.body.password;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
@@ -619,9 +571,8 @@ exports.resetPassword = async (req, res, next) => {
   }
 };
 
-// Get token from model, create cookie and send response
 const sendTokenResponse = (user, statusCode, res) => {
-  // Create token
+
   const token = user.getSignedJwtToken();
 
   const options = {

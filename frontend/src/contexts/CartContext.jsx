@@ -13,7 +13,6 @@ export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([])
   const [loading, setLoading] = useState(false)
 
-  // Load cart from backend when auth status changes (only for regular customer accounts)
   useEffect(() => {
     if (isAuthenticated && user?.role === 'user') {
       loadCartFromBackend()
@@ -58,7 +57,7 @@ export const CartProvider = ({ children }) => {
   }
 
   const addToCart = async (product, quantity = 1) => {
-    // Check if user is authenticated
+
     if (!isAuthenticated) {
       addModalNotification('Login Required', 'Please login to add items to your cart', 'warning')
       setTimeout(() => {
@@ -66,13 +65,12 @@ export const CartProvider = ({ children }) => {
       }, 1500)
       return
     }
-    
-    // Prevent admins and sellers from adding to cart
+
     if (user && (user.role === 'admin' || user.role === 'seller')) {
       addModalNotification('Access Denied', 'Sellers and admins cannot purchase products', 'error')
       throw new Error('Admins and sellers cannot add products to cart')
     }
-    
+
     try {
       const token = localStorage.getItem('token')
       if (token) {
@@ -120,7 +118,7 @@ export const CartProvider = ({ children }) => {
       removeFromCart(productId)
       return
     }
-    
+
     try {
       const token = localStorage.getItem('token')
       if (token && isAuthenticated) {
@@ -160,9 +158,9 @@ export const CartProvider = ({ children }) => {
 
   const getCartTotal = () => {
     return cartItems.reduce((total, item) => {
-      // Handle both backend format (item.product) and local format (item directly)
+
       const product = item.product || item
-      const price = product.discount 
+      const price = product.discount
         ? product.price * (1 - product.discount / 100)
         : product.price
       return total + (price * (item.quantity || 1))

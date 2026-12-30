@@ -1,8 +1,5 @@
 const CustomFitRecord = require('../models/CustomFitRecord');
 
-// @desc    Get all confirmed custom-fit checkout records for Admin "User Custom Fit" section
-// @route   GET /api/custom-fits/admin
-// @access  Private/Admin
 exports.getAdminCustomFits = async (req, res) => {
   try {
     const { search = '', status = 'all' } = req.query;
@@ -51,9 +48,6 @@ exports.getAdminCustomFits = async (req, res) => {
   }
 };
 
-// @desc    Update tailoring status for a confirmed custom-fit record
-// @route   PATCH /api/custom-fits/admin/:id/status
-// @access  Private/Admin
 exports.updateCustomFitStatus = async (req, res) => {
   try {
     const tailoringStatus = req.body.tailoringStatus || req.body.status;

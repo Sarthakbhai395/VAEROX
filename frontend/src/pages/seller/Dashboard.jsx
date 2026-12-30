@@ -45,17 +45,16 @@ const SellerDashboard = () => {
   const [contactResponses, setContactResponses] = useState([])
   const [contactLoading, setContactLoading] = useState(false)
   const [responseLoading, setResponseLoading] = useState(false)
-  const [loadingUserData, setLoadingUserData] = useState(true) // Add this state
+  const [loadingUserData, setLoadingUserData] = useState(true)
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  // Check for user data on component mount
   useEffect(() => {
-    // Check if user is already in context
+
     if (user && user.id) {
       setLoadingUserData(false)
     } else {
-      // Check localStorage as backup
+
       const savedUser = localStorage.getItem('user')
       if (savedUser) {
         try {
@@ -75,11 +74,10 @@ const SellerDashboard = () => {
     }
   }, [user])
 
-  // Redirect if user is not authenticated or not a seller
   useEffect(() => {
-    // Check if we have user data
+
     if (user === null) {
-      // Check localStorage as backup
+
       const savedUser = localStorage.getItem('user')
       if (savedUser) {
         try {
@@ -92,8 +90,7 @@ const SellerDashboard = () => {
           navigate('/login')
         }
       }
-      // If no user data and not loading, redirect to login
-      // But don't redirect if we're already trying to load user data
+
       else if (!loadingUserData) {
         navigate('/login')
       }
@@ -102,53 +99,50 @@ const SellerDashboard = () => {
     }
   }, [user, navigate, loadingUserData])
 
-  // Fetch seller's products
   useEffect(() => {
     if (user && user.id) {
       fetchSellerProducts()
     }
   }, [user])
 
-  // Prevent background scrolling when modal is open
   useEffect(() => {
     if (showAddProduct || showEditProduct || showContactQueries || showResponseModal) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = 'unset';
     }
-    
-    // Cleanup function
+
     return () => {
       document.body.style.overflow = 'unset';
     };
   }, [showAddProduct, showEditProduct, showContactQueries, showResponseModal]);
 
   const fetchSellerProducts = async () => {
-    // Don't fetch if user is not available
+
     if (!user || !user.id) {
       setProductsLoading(false)
       return
     }
-    
+
     try {
       setProductsLoading(true)
       setProductsError('')
-      
+
       const token = localStorage.getItem('token')
       const response = await productAPI.getProducts()
-      
+
       if (response.success) {
-        // Filter products to show only those belonging to the current seller
+
         const sellerProducts = response.data.filter(product => {
-          // Handle cases where product.seller might be null, undefined, or invalid
+
           if (!product.seller) return false;
-          
+
           try {
-            // Handle both string and object formats for seller
-            const sellerId = typeof product.seller === 'object' ? 
-              (product.seller._id || product.seller.id) : 
+
+            const sellerId = typeof product.seller === 'object' ?
+              (product.seller._id || product.seller.id) :
               product.seller;
-              
+
             return sellerId && sellerId.toString() === user.id.toString();
           } catch (err) {
             console.error('Error processing product seller data:', err);
@@ -167,20 +161,19 @@ const SellerDashboard = () => {
     }
   }
 
-  // Fetch contact queries
   const fetchContactQueries = async () => {
     try {
       setContactLoading(true)
       setError('')
       setSuccess('')
-      
+
       const token = localStorage.getItem('token')
       if (!token) {
         throw new Error('No authentication token found')
       }
-      
+
       const response = await sellerContactAPI.getContactMessages(token)
-      
+
       if (response.success) {
         setContactQueries(response.data)
       } else {
@@ -194,14 +187,12 @@ const SellerDashboard = () => {
     }
   }
 
-  // Fetch contact queries when the queries section is opened
   useEffect(() => {
     if (activeSection === 'queries' && user && user.id) {
       fetchContactQueries()
     }
   }, [activeSection, user])
 
-  // Send response to contact query
   const sendContactResponse = async (e) => {
     e.preventDefault()
     try {
@@ -212,14 +203,14 @@ const SellerDashboard = () => {
         responseMessage,
         token
       )
-      
+
       if (response.success) {
         setSuccess('Response sent successfully!')
         setResponseMessage('')
         setShowResponseModal(false)
-        // Refresh contact queries
+
         fetchContactQueries()
-        // Reset success message after 3 seconds
+
         setTimeout(() => setSuccess(''), 3000)
       } else {
         setError('Failed to send response')
@@ -245,21 +236,21 @@ const SellerDashboard = () => {
         setError('Please select a valid image file (JPEG, PNG, etc.)');
         return;
       }
-      
+
       const reader = new FileReader();
       reader.onloadend = () => {
         if (slotIndex === 1) {
           setImage1(file);
           setImagePreview1(reader.result);
-          setImageUrl1(''); // Clear URL if file is selected
+          setImageUrl1('');
         } else if (slotIndex === 2) {
           setImage2(file);
           setImagePreview2(reader.result);
-          setImageUrl2(''); // Clear URL if file is selected
+          setImageUrl2('');
         } else if (slotIndex === 3) {
           setImage3(file);
           setImagePreview3(reader.result);
-          setImageUrl3(''); // Clear URL if file is selected
+          setImageUrl3('');
         }
       };
       reader.readAsDataURL(file);
@@ -291,8 +282,7 @@ const SellerDashboard = () => {
 
   const getImagesLayout = () => {
     const layout = [];
-    
-    // Slot 1
+
     if (image1) {
       layout.push('file');
     } else if (imageUrl1) {
@@ -303,7 +293,6 @@ const SellerDashboard = () => {
       layout.push(null);
     }
 
-    // Slot 2
     if (image2) {
       layout.push('file');
     } else if (imageUrl2) {
@@ -314,7 +303,6 @@ const SellerDashboard = () => {
       layout.push(null);
     }
 
-    // Slot 3
     if (image3) {
       layout.push('file');
     } else if (imageUrl3) {
@@ -331,12 +319,12 @@ const SellerDashboard = () => {
   const handleUploadFiles = async (productId, token) => {
     const layout = getImagesLayout();
     const formData = new FormData();
-    
+
     let hasFiles = false;
     if (image1) { formData.append('files', image1); hasFiles = true; }
     if (image2) { formData.append('files', image2); hasFiles = true; }
     if (image3) { formData.append('files', image3); hasFiles = true; }
-    
+
     if (hasFiles) {
       formData.append('images', JSON.stringify(layout));
       const uploadResponse = await productAPI.uploadProductPhoto(productId, formData, token);
@@ -368,15 +356,15 @@ const SellerDashboard = () => {
       };
 
       const response = await productAPI.createProduct(productPayload, token);
-      
+
       if (response.success) {
-        // Handle file uploads if any files are selected
+
         try {
           await handleUploadFiles(response.data._id, token);
         } catch (uploadErr) {
           setError(uploadErr.message || 'Failed to upload product image(s)');
         }
-        
+
         setSuccess(true);
         setProductData({
           name: '',
@@ -385,12 +373,11 @@ const SellerDashboard = () => {
           discount: '',
           category: 'electronics'
         });
-        
-        // Reset all image slots
+
         setImage1(null); setImagePreview1(null); setImageUrl1('');
         setImage2(null); setImagePreview2(null); setImageUrl2('');
         setImage3(null); setImagePreview3(null); setImageUrl3('');
-        
+
         fetchSellerProducts();
         setTimeout(() => {
           setShowAddProduct(false);
@@ -416,8 +403,7 @@ const SellerDashboard = () => {
       discount: product.discount?.toString() || '0',
       category: product.category
     })
-    
-    // Clear and populate image slots
+
     setImage1(null); setImagePreview1(null); setImageUrl1('');
     setImage2(null); setImagePreview2(null); setImageUrl2('');
     setImage3(null); setImagePreview3(null); setImageUrl3('');
@@ -471,15 +457,15 @@ const SellerDashboard = () => {
       };
 
       const response = await productAPI.updateProduct(editingProduct._id, productPayload, token);
-      
+
       if (response.success) {
-        // Handle file uploads if any files are selected
+
         try {
           await handleUploadFiles(editingProduct._id, token);
         } catch (uploadErr) {
           setError(uploadErr.message || 'Failed to upload product image(s)');
         }
-        
+
         setSuccess(true);
         fetchSellerProducts();
         setTimeout(() => {
@@ -502,11 +488,11 @@ const SellerDashboard = () => {
       try {
         const token = localStorage.getItem('token')
         const response = await productAPI.deleteProduct(productId, token)
-        
+
         if (response.success) {
-          // Remove the product from the local state
+
           setProducts(products.filter(product => product._id !== productId))
-          // Show success message or just refresh the list
+
         } else {
           alert('Failed to delete product: ' + (response.message || 'Unknown error'))
         }
@@ -517,24 +503,22 @@ const SellerDashboard = () => {
     }
   }
 
-  // Function to get product image URL
   const getProductImageUrl = (product) => {
     if (!product || !product.image || product.image === 'no-photo.jpg' || product.image === '/uploads/no-photo.jpg') {
       return null;
     }
-    
+
     if (product.image.startsWith('http://') || product.image.startsWith('https://')) {
       return product.image;
     }
-    
+
     if (product.image.startsWith('/uploads/')) {
       return product.image;
     }
-    
+
     return `/uploads/${product.image}`;
   };
 
-  // If user is not loaded yet, show loading state
   if (loadingUserData || (user === null && localStorage.getItem('user'))) {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
@@ -543,7 +527,6 @@ const SellerDashboard = () => {
     )
   }
 
-  // If user is not authenticated or not a seller, redirect to login
   if ((!user || !user.id) && !localStorage.getItem('user')) {
     navigate('/login')
     return null
@@ -561,20 +544,20 @@ const SellerDashboard = () => {
           <div className="bg-white rounded-xl shadow-lg p-6">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-semibold text-gray-800">My Products</h2>
-              <button 
+              <button
                 onClick={() => setShowAddProduct(true)}
                 className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105"
               >
                 Add Product
               </button>
             </div>
-            
+
             {productsError && (
               <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">
                 {productsError}
               </div>
             )}
-            
+
             {productsLoading ? (
               <div className="text-center py-8">
                 <p className="text-gray-600">Loading your products...</p>
@@ -582,7 +565,7 @@ const SellerDashboard = () => {
             ) : products.length === 0 ? (
               <div className="text-center py-8">
                 <p className="text-gray-600">You haven't added any products yet.</p>
-                <button 
+                <button
                   onClick={() => setShowAddProduct(true)}
                   className="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out"
                 >
@@ -592,15 +575,15 @@ const SellerDashboard = () => {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {products.map((product) => (
-                  <div 
-                    key={product._id} 
+                  <div
+                    key={product._id}
                     className="border rounded-lg p-4 transition-transform duration-300 ease-in-out transform hover:-translate-y-1"
                   >
                     <div className="bg-gray-50 border border-gray-200 rounded-xl w-full h-40 mb-4 overflow-hidden flex items-center justify-center">
                       {getProductImageUrl(product) ? (
-                        <img 
-                          src={getProductImageUrl(product)} 
-                          alt={product.name} 
+                        <img
+                          src={getProductImageUrl(product)}
+                          alt={product.name}
                           className="w-full h-full object-cover"
                           crossOrigin="anonymous"
                         />
@@ -625,13 +608,13 @@ const SellerDashboard = () => {
                         </span>
                       )}
                       <div className="flex space-x-2">
-                        <button 
+                        <button
                           onClick={() => handleEditProduct(product)}
                           className="text-blue-600 hover:text-blue-800 text-sm"
                         >
                           Edit
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDeleteProduct(product._id)}
                           className="text-red-600 hover:text-red-800 text-sm"
                         >
@@ -645,12 +628,12 @@ const SellerDashboard = () => {
             )}
           </div>
         )
-      
+
       case 'queries':
         return (
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">User Contact Queries</h2>
-            
+
             {contactLoading ? (
               <div className="text-center py-8">
                 <p className="text-gray-600">Loading contact queries...</p>
@@ -666,8 +649,8 @@ const SellerDashboard = () => {
             ) : contactQueries.length > 0 ? (
               <div className="space-y-4">
                 {contactQueries.map((contact) => (
-                  <div 
-                    key={contact._id} 
+                  <div
+                    key={contact._id}
                     className="border border-gray-200 rounded-lg p-4 transition-all duration-300 hover:shadow-md"
                   >
                     <div className="flex justify-between items-start">
@@ -696,8 +679,7 @@ const SellerDashboard = () => {
                         <span className="ml-2 text-gray-600">{contact.name} ({contact.email})</span>
                       </div>
                     </div>
-                    
-                    {/* Seller Response */}
+
                     {contact.response ? (
                       <div className="mt-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg">
                         <div className="flex justify-between items-start">
@@ -717,7 +699,7 @@ const SellerDashboard = () => {
                       </div>
                     ) : (
                       <div className="mt-4">
-                        <button 
+                        <button
                           onClick={() => {
                             setSelectedContact(contact)
                             setShowResponseModal(true)
@@ -728,10 +710,9 @@ const SellerDashboard = () => {
                         </button>
                       </div>
                     )}
-                    
-                    {/* Delete button */}
+
                     <div className="mt-4">
-                      <button 
+                      <button
                         onClick={() => handleDeleteContactMessage(contact._id)}
                         className="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition duration-300"
                       >
@@ -753,8 +734,8 @@ const SellerDashboard = () => {
             )}
           </div>
         )
-      
-      default: // dashboard
+
+      default:
         return (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
@@ -768,14 +749,14 @@ const SellerDashboard = () => {
                   <h2 className="text-2xl font-semibold text-gray-800">My Products</h2>
                 </div>
                 <p className="text-gray-600 mb-6">View and manage your products</p>
-                <button 
+                <button
                   onClick={() => setActiveSection('products')}
                   className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out transform hover:scale-105 w-full"
                 >
                   View Products
                 </button>
               </div>
-              
+
               <div className="bg-white rounded-xl shadow-lg p-6 transition-transform duration-300 ease-in-out transform hover:-translate-y-1">
                 <div className="flex items-center mb-4">
                   <div className="bg-purple-100 p-3 rounded-full mr-4">
@@ -786,7 +767,7 @@ const SellerDashboard = () => {
                   <h2 className="text-2xl font-semibold text-gray-800">User Queries</h2>
                 </div>
                 <p className="text-gray-600 mb-6">View and respond to user contact queries</p>
-                <button 
+                <button
                   onClick={() => {
                     setActiveSection('queries')
                     fetchContactQueries()
@@ -800,13 +781,13 @@ const SellerDashboard = () => {
 
             <div className="bg-white rounded-xl shadow-lg p-6">
               <h2 className="text-2xl font-semibold text-gray-800 mb-6">My Products</h2>
-              
+
               {productsError && (
                 <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">
                   {productsError}
                 </div>
               )}
-              
+
               {productsLoading ? (
                 <div className="text-center py-8">
                   <p className="text-gray-600">Loading your products...</p>
@@ -814,7 +795,7 @@ const SellerDashboard = () => {
               ) : products.length === 0 ? (
                 <div className="text-center py-8">
                   <p className="text-gray-600">You haven't added any products yet.</p>
-                  <button 
+                  <button
                     onClick={() => setShowAddProduct(true)}
                     className="mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out"
                   >
@@ -824,15 +805,15 @@ const SellerDashboard = () => {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {products.slice(0, 3).map((product) => (
-                    <div 
-                      key={product._id} 
+                    <div
+                      key={product._id}
                       className="border rounded-lg p-4 transition-transform duration-300 ease-in-out transform hover:-translate-y-1"
                     >
                       <div className="bg-gray-50 border border-gray-200 rounded-xl w-full h-40 mb-4 overflow-hidden flex items-center justify-center">
                         {getProductImageUrl(product) ? (
-                          <img 
-                            src={getProductImageUrl(product)} 
-                            alt={product.name} 
+                          <img
+                            src={getProductImageUrl(product)}
+                            alt={product.name}
                             className="w-full h-full object-cover"
                             crossOrigin="anonymous"
                           />
@@ -857,13 +838,13 @@ const SellerDashboard = () => {
                           </span>
                         )}
                         <div className="flex space-x-2">
-                          <button 
+                          <button
                             onClick={() => handleEditProduct(product)}
                             className="text-blue-600 hover:text-blue-800 text-sm"
                           >
                             Edit
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleDeleteProduct(product._id)}
                             className="text-red-600 hover:text-red-800 text-sm"
                           >
@@ -873,10 +854,10 @@ const SellerDashboard = () => {
                       </div>
                     </div>
                   ))}
-                  
+
                   {products.length > 3 && (
                     <div className="flex items-center justify-center border-2 border-dashed border-gray-300 rounded-lg">
-                      <button 
+                      <button
                         onClick={() => setActiveSection('products')}
                         className="text-blue-600 hover:text-blue-800 font-medium"
                       >
@@ -892,18 +873,17 @@ const SellerDashboard = () => {
     }
   }
 
-  // Add delete contact message function
   const handleDeleteContactMessage = async (contactId) => {
     if (window.confirm('Are you sure you want to delete this contact message? This action cannot be undone.')) {
       try {
         const token = localStorage.getItem('token')
         const response = await sellerContactAPI.deleteContactMessage(contactId, token)
-        
+
         if (response.success) {
-          // Remove the contact message from the local state
+
           setContactQueries(contactQueries.filter(contact => contact._id !== contactId))
           setSuccess('Contact message deleted successfully!')
-          // Reset success message after 3 seconds
+
           setTimeout(() => setSuccess(''), 3000)
         } else {
           setError('Failed to delete contact message')
@@ -917,16 +897,16 @@ const SellerDashboard = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
-      <Sidebar 
-        activeSection={activeSection} 
-        setActiveSection={setActiveSection} 
-        isOpen={isSidebarOpen} 
-        setIsOpen={setIsSidebarOpen} 
+      <Sidebar
+        activeSection={activeSection}
+        setActiveSection={setActiveSection}
+        isOpen={isSidebarOpen}
+        setIsOpen={setIsSidebarOpen}
       />
-      
+
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Header */}
-        <motion.header 
+
+        <motion.header
           className="bg-white border-b border-slate-150/80 shadow-sm sticky top-16 md:top-0 z-30"
           initial={{ y: -100 }}
           animate={{ y: 0 }}
@@ -935,7 +915,7 @@ const SellerDashboard = () => {
           <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
             <div>
               <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest">Merchant Portal</span>
-              <motion.h1 
+              <motion.h1
                 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight capitalize"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -944,7 +924,7 @@ const SellerDashboard = () => {
                 {activeSection === 'dashboard' ? 'Overview Dashboard' : `${activeSection} Management`}
               </motion.h1>
             </div>
-            
+
             <button
               onClick={() => setIsSidebarOpen(true)}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 md:hidden transition-colors focus:outline-none"
@@ -955,7 +935,7 @@ const SellerDashboard = () => {
           </div>
         </motion.header>
 
-        <motion.main 
+        <motion.main
           className="flex-1 p-4 sm:p-6 lg:p-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -965,29 +945,28 @@ const SellerDashboard = () => {
         </motion.main>
       </div>
 
-      {/* Add Product Modal */}
       <AnimatePresence>
         {showAddProduct && (
-          <motion.div 
+          <motion.div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.div 
+            <motion.div
               className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-4 sm:my-8 mx-auto max-h-[90vh] flex flex-col overflow-hidden border border-slate-100"
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
-              {/* Modal Header */}
+
               <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Add New Product</h3>
                   <p className="text-slate-500 text-xs mt-0.5">Fill in the fields to create a catalog listing</p>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowAddProduct(false)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
                 >
@@ -998,7 +977,7 @@ const SellerDashboard = () => {
               </div>
 
               <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-                {/* Modal Body */}
+
                 <div className="p-6 overflow-y-auto space-y-5 flex-1">
                   {error && (
                     <div className="p-3.5 bg-rose-50 text-rose-700 border border-rose-100 rounded-xl text-sm">
@@ -1078,7 +1057,7 @@ const SellerDashboard = () => {
                         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                           Category
                         </label>
-                        <select 
+                        <select
                           name="category"
                           value={productData.category}
                           onChange={handleInputChange}
@@ -1100,13 +1079,13 @@ const SellerDashboard = () => {
                         Product Images (Up to 3)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {/* Slot 1 */}
+
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 1 (Primary)</span>
                             <span className="text-[9px] bg-purple-50 text-purple-655 px-2 py-0.5 rounded-full font-bold border border-purple-100">Required</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview1 || imageUrl1 ? (
                               <>
@@ -1160,13 +1139,12 @@ const SellerDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Slot 2 */}
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 2</span>
                             <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold border border-slate-200">Optional</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview2 || imageUrl2 ? (
                               <>
@@ -1220,13 +1198,12 @@ const SellerDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Slot 3 */}
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 3</span>
                             <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold border border-slate-200">Optional</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview3 || imageUrl3 ? (
                               <>
@@ -1284,7 +1261,6 @@ const SellerDashboard = () => {
                   </div>
                 </div>
 
-                {/* Modal Footer */}
                 <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
                   <button
                     type="button"
@@ -1308,29 +1284,28 @@ const SellerDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* Edit Product Modal */}
       <AnimatePresence>
         {showEditProduct && (
-          <motion.div 
+          <motion.div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.div 
+            <motion.div
               className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-4 sm:my-8 mx-auto max-h-[90vh] flex flex-col overflow-hidden border border-slate-100"
               initial={{ scale: 0.95, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 20 }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
-              {/* Modal Header */}
+
               <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                 <div>
                   <h3 className="text-xl font-bold text-slate-800">Edit Product</h3>
                   <p className="text-slate-500 text-xs mt-0.5">Modify the catalog fields for this listing</p>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowEditProduct(false)}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors focus:outline-none"
                 >
@@ -1341,7 +1316,7 @@ const SellerDashboard = () => {
               </div>
 
               <form onSubmit={handleSubmitEdit} className="flex flex-col flex-1 min-h-0">
-                {/* Modal Body */}
+
                 <div className="p-6 overflow-y-auto space-y-5 flex-1">
                   {error && (
                     <div className="p-3.5 bg-rose-50 text-rose-700 border border-rose-100 rounded-xl text-sm">
@@ -1421,7 +1396,7 @@ const SellerDashboard = () => {
                         <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                           Category
                         </label>
-                        <select 
+                        <select
                           name="category"
                           value={productData.category}
                           onChange={handleInputChange}
@@ -1443,13 +1418,13 @@ const SellerDashboard = () => {
                         Product Images (Up to 3)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {/* Slot 1 */}
+
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 1 (Primary)</span>
                             <span className="text-[9px] bg-purple-50 text-purple-655 px-2 py-0.5 rounded-full font-bold border border-purple-100">Required</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview1 || imageUrl1 ? (
                               <>
@@ -1503,13 +1478,12 @@ const SellerDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Slot 2 */}
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 2</span>
                             <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold border border-slate-200">Optional</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview2 || imageUrl2 ? (
                               <>
@@ -1563,13 +1537,12 @@ const SellerDashboard = () => {
                           </div>
                         </div>
 
-                        {/* Slot 3 */}
                         <div className="border border-slate-200/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50/80 transition-colors flex flex-col justify-between group">
                           <div className="flex justify-between items-center mb-2">
                             <span className="text-xs font-bold text-slate-650">Slot 3</span>
                             <span className="text-[9px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-bold border border-slate-200">Optional</span>
                           </div>
-                          
+
                           <div className="relative bg-white border-2 border-dashed border-slate-200 rounded-xl h-28 mb-3 overflow-hidden flex items-center justify-center group-hover:border-purple-300 transition-colors">
                             {imagePreview3 || imageUrl3 ? (
                               <>
@@ -1627,7 +1600,6 @@ const SellerDashboard = () => {
                   </div>
                 </div>
 
-                {/* Modal Footer */}
                 <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
                   <button
                     type="button"
@@ -1651,16 +1623,15 @@ const SellerDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* Contact Queries Modal */}
       <AnimatePresence>
         {showContactQueries && (
-          <motion.div 
+          <motion.div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100] overflow-y-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.div 
+            <motion.div
               className="bg-white rounded-xl shadow-xl w-full max-w-4xl my-8 mx-auto max-h-[90vh] flex flex-col"
               initial={{ scale: 0.8, y: -50 }}
               animate={{ scale: 1, y: 0 }}
@@ -1670,7 +1641,7 @@ const SellerDashboard = () => {
               <div className="p-6 flex-grow overflow-y-auto">
                 <div className="flex justify-between items-center mb-6">
                   <h3 className="text-2xl font-semibold text-gray-800">User Contact Queries</h3>
-                  <button 
+                  <button
                     onClick={() => setShowContactQueries(false)}
                     className="text-gray-500 hover:text-gray-700"
                   >
@@ -1695,8 +1666,8 @@ const SellerDashboard = () => {
                 ) : contactQueries.length > 0 ? (
                   <div className="space-y-4">
                     {contactQueries.map((contact) => (
-                      <div 
-                        key={contact._id} 
+                      <div
+                        key={contact._id}
                         className="border border-gray-200 rounded-lg p-4 transition-all duration-300 hover:shadow-md"
                       >
                         <div className="flex justify-between items-start">
@@ -1721,8 +1692,7 @@ const SellerDashboard = () => {
                             <span className="ml-2 text-gray-600 font-mono">{contact._id.substring(0, 8)}...</span>
                           </div>
                         </div>
-                        
-                        {/* Seller Response */}
+
                         {contact.response && (
                           <div className="mt-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg">
                             <div className="flex justify-between items-start">
@@ -1766,16 +1736,15 @@ const SellerDashboard = () => {
         )}
       </AnimatePresence>
 
-      {/* Response Modal */}
       <AnimatePresence>
         {showResponseModal && (
-          <motion.div 
+          <motion.div
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-[100]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <motion.div 
+            <motion.div
               className="bg-white rounded-xl shadow-xl w-full max-w-md"
               initial={{ scale: 0.8, y: -50 }}
               animate={{ scale: 1, y: 0 }}
@@ -1785,7 +1754,7 @@ const SellerDashboard = () => {
               <div className="p-6">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-2xl font-semibold text-gray-800">Respond to Query</h3>
-                  <button 
+                  <button
                     onClick={() => setShowResponseModal(false)}
                     className="text-gray-500 hover:text-gray-700"
                   >
@@ -1794,19 +1763,19 @@ const SellerDashboard = () => {
                     </svg>
                   </button>
                 </div>
-                
+
                 {error && (
                   <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-md">
                     {error}
                   </div>
                 )}
-                
+
                 {success && (
                   <div className="mb-4 p-3 bg-green-100 text-green-700 rounded-md">
                     {success}
                   </div>
                 )}
-                
+
                 <form onSubmit={sendContactResponse}>
                   <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -1814,14 +1783,14 @@ const SellerDashboard = () => {
                     </label>
                     <p className="font-medium">{selectedContact?.subject}</p>
                   </div>
-                  
+
                   <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Message
                     </label>
                     <p className="text-gray-600">{selectedContact?.message}</p>
                   </div>
-                  
+
                   <div className="mb-4">
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Your Response
@@ -1835,7 +1804,7 @@ const SellerDashboard = () => {
                       required
                     ></textarea>
                   </div>
-                  
+
                   <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
                     <button
                       type="button"

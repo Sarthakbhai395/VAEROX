@@ -1,11 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-/**
- * ScrollToTop Component
- * Ensures every navigation to a new route immediately resets the scroll position
- * to the top of the viewport with zero lag, preventing disorienting midway scroll locks.
- */
 const ScrollToTop = () => {
   const { pathname } = useLocation()
 

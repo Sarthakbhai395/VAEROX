@@ -20,7 +20,6 @@ export const getProductImageUrl = (imagePath) => {
     return null;
   }
 
-  // Check if image is an external URL, base64 data URL, or blob URL
   if (
     imagePath.startsWith('data:') ||
     imagePath.startsWith('blob:') ||
@@ -43,11 +42,9 @@ export const getProductImageUrl = (imagePath) => {
 
   const baseUrl = getBackendUrl();
 
-  // For local images that already have the /uploads/ prefix
   if (imagePath.startsWith('/uploads/')) {
     return `${baseUrl}${imagePath}`;
   }
 
-  // For local images without the /uploads/ prefix, add it
   return `${baseUrl}/uploads/${imagePath}`;
 };

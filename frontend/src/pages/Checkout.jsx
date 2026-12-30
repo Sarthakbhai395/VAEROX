@@ -22,8 +22,7 @@ const Checkout = () => {
     })()
     return String(raw).trim().toUpperCase()
   })()
-  
-  // Form state
+
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -36,7 +35,7 @@ const Checkout = () => {
   })
 
   useEffect(() => {
-    // Pre-fill form with user data if available
+
     if (user) {
       setFormData(prev => ({
         ...prev,
@@ -83,14 +82,14 @@ const Checkout = () => {
   const createOrder = async () => {
     try {
       const validatedTotal = Number(total.toFixed(2));
-      
+
       if (validatedTotal <= 0) {
         console.error('Invalid amount for payment:', validatedTotal);
         throw new Error(`Invalid total amount: ₹${validatedTotal}. Please add items to your cart.`);
       }
-      
+
       const response = await paymentAPI.createOrder(validatedTotal, 'INR');
-      
+
       if (response.success) {
         return response.order;
       } else {
@@ -107,7 +106,6 @@ const Checkout = () => {
     setLoading(true)
     setPaymentError('')
 
-    // Strict Field Validations
     const fullName = formData.fullName.trim()
     const email = formData.email.trim()
     const phone = formData.phone.trim()
@@ -160,7 +158,6 @@ const Checkout = () => {
       return
     }
 
-    // Ensure any custom-fit items in cart have confirmed measurements and accepted policy
     const unconfirmedCustomItem = cartItems.find((item) => {
       const product = item.product || item
       const itemSize = item.selectedSize || product.selectedSize
@@ -198,8 +195,7 @@ const Checkout = () => {
         handler: async function (response) {
           try {
             console.log('Payment completed on client, verifying with server:', response);
-            
-            // Build order object with customer and item details
+
             const newOrderRecord = {
               id: response.razorpay_order_id || `VRX-${Math.floor(100000 + Math.random() * 900000)}`,
               paymentId: response.razorpay_payment_id || `PAY-${Date.now()}`,
@@ -250,13 +246,12 @@ const Checkout = () => {
             if (verifyRes.success) {
               const finalOrderRecord = verifyRes.order || newOrderRecord
 
-              // Clear any saved custom fit drafts for purchased products
               try {
                 newOrderRecord.items.forEach((it) => {
                   if (it.id) localStorage.removeItem(`vaerox_custom_fit_draft_${it.id}`)
                 })
               } catch (e) {
-                // Ignore storage errors
+
               }
 
               const existingOrders = JSON.parse(localStorage.getItem('vaerox_admin_orders') || '[]')
@@ -292,12 +287,12 @@ const Checkout = () => {
       };
 
       const rzp = new window.Razorpay(options);
-      
+
       rzp.on('payment.failed', function (response) {
         setPaymentError(response.error.description || 'Payment failed. Please try again.');
         console.error('Payment failed:', response.error);
       });
-      
+
       rzp.open();
     } catch (error) {
       setPaymentError(error.message || 'Failed to initiate payment. Please try again.')
@@ -310,7 +305,7 @@ const Checkout = () => {
   if (cartItems.length === 0 && !orderPlaced) {
     return (
       <div className="min-h-screen bg-black text-[#E8E0CC] flex items-center justify-center py-12 px-4">
-        <motion.div 
+        <motion.div
           className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-8 sm:p-12 text-center max-w-md w-full"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -320,7 +315,7 @@ const Checkout = () => {
           </div>
           <h2 className="text-2xl font-serif font-bold text-[#FFF5D6] mb-3">Your cart is empty</h2>
           <p className="text-[#A39E93] text-xs sm:text-sm mb-8">Add some luxury items to your cart before proceeding to checkout</p>
-          <motion.button 
+          <motion.button
             onClick={() => navigate('/products')}
             className="bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] text-black font-extrabold px-8 py-3.5 rounded-2xl transition duration-200 shadow-xl text-xs uppercase tracking-wider cursor-pointer inline-flex items-center gap-2"
             whileHover={{ scale: 1.03 }}
@@ -337,7 +332,7 @@ const Checkout = () => {
   if (orderPlaced) {
     return (
       <div className="min-h-screen bg-black text-[#E8E0CC] flex items-center justify-center py-12 px-4">
-        <motion.div 
+        <motion.div
           className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-8 sm:p-12 text-center max-w-md w-full"
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -361,13 +356,13 @@ const Checkout = () => {
 
   return (
     <div className="min-h-screen bg-black text-[#E8E0CC] py-8 sm:py-12">
-      <motion.div 
+      <motion.div
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
       >
-        <motion.h1 
+        <motion.h1
           className="text-3xl sm:text-4xl font-serif font-bold text-[#FFF5D6] mb-8 tracking-tight"
           initial={{ y: -20 }}
           animate={{ y: 0 }}
@@ -375,9 +370,9 @@ const Checkout = () => {
         >
           Checkout
         </motion.h1>
-        
+
         {paymentError && (
-          <motion.div 
+          <motion.div
             className="bg-rose-950/40 border border-rose-500/40 text-rose-300 px-5 py-3.5 rounded-2xl relative mb-6 text-xs sm:text-sm font-semibold"
             role="alert"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -386,18 +381,18 @@ const Checkout = () => {
             <span className="block sm:inline">{paymentError}</span>
           </motion.div>
         )}
-        
-        <motion.div 
+
+        <motion.div
           className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
         >
-          {/* Checkout Form */}
+
           <div className="lg:col-span-2">
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-6 sm:p-8">
               <h2 className="text-xl sm:text-2xl font-serif font-bold mb-6 text-[#FFF5D6]">Shipping Information</h2>
-              
+
               <form onSubmit={handleRazorpayPayment}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
@@ -413,7 +408,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       Email Address *
@@ -427,7 +422,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       Phone Number *
@@ -441,7 +436,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       Zip Code *
@@ -455,7 +450,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div className="md:col-span-2">
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       Address *
@@ -469,7 +464,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       City *
@@ -483,7 +478,7 @@ const Checkout = () => {
                       required
                     />
                   </div>
-                  
+
                   <div>
                     <label className="block text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-1.5">
                       State *
@@ -498,10 +493,10 @@ const Checkout = () => {
                     />
                   </div>
                 </div>
-                
+
                 <div className="border-t border-[#26241E] pt-6">
                   <h2 className="text-xl sm:text-2xl font-serif font-bold mb-6 text-[#FFF5D6]">Payment Method</h2>
-                  
+
                   <div className="space-y-4">
                     <div className="flex items-center bg-[#121212] border border-[#26241E] p-4 rounded-2xl">
                       <input
@@ -518,7 +513,7 @@ const Checkout = () => {
                       </label>
                     </div>
                   </div>
-                  
+
                   <motion.button
                     type="submit"
                     className="w-full mt-8 bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] text-black font-extrabold text-xs sm:text-sm py-4 rounded-xl uppercase tracking-widest shadow-2xl transition duration-200 cursor-pointer flex items-center justify-center gap-2"
@@ -533,12 +528,11 @@ const Checkout = () => {
               </form>
             </div>
           </div>
-          
-          {/* Order Summary */}
+
           <div>
             <div className="bg-[#0A0A0A] border border-[#26241E] rounded-3xl shadow-2xl p-6 sticky top-24">
               <h2 className="text-xl font-serif font-bold mb-6 text-[#FFF5D6]">Order Summary</h2>
-              
+
               <div className="space-y-4 mb-6 text-xs sm:text-sm text-[#E8E0CC]/80">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -563,7 +557,7 @@ const Checkout = () => {
                   <span className="text-[#C9A84C]">{formatCurrency(total)}</span>
                 </div>
               </div>
-              
+
               <div className="bg-[#121212] border border-[#26241E] rounded-2xl p-4">
                 <h3 className="text-xs font-bold text-[#C9A84C] uppercase tracking-widest mb-3">Items in Cart</h3>
                 <div className="space-y-3 max-h-60 overflow-y-auto divide-y divide-[#26241E]">
@@ -574,17 +568,17 @@ const Checkout = () => {
                     const isCustomConfirmed =
                       (itemSize === 'Custom Fit' || item.selectedSizeType === 'custom') &&
                       itemMeasurements?.confirmed
-                    const itemTotal = (product.discount 
+                    const itemTotal = (product.discount
                       ? product.price * (1 - product.discount / 100)
                       : product.price) * (item.quantity || 1)
-                    
+
                     return (
                       <div key={item._id || product._id || product.id} className="flex items-start justify-between text-xs py-2.5 gap-2">
                         <div className="flex items-start gap-3 min-w-0">
                           <div className="w-10 h-10 bg-[#050505] border border-[#26241E] p-1 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <img 
-                              src={getProductImageUrl(product.image)} 
-                              alt={product.name} 
+                            <img
+                              src={getProductImageUrl(product.image)}
+                              alt={product.name}
                               className="max-w-full max-h-full object-contain"
                               onError={(e) => {
                                 e.target.src = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=100&h=100';

@@ -2,10 +2,8 @@ import React, { lazy, Suspense } from 'react'
 import { Routes, Route, Link } from 'react-router-dom'
 import './App.css'
 
-// Route-based code splitting for all pages
 const Home = lazy(() => import('./pages/NewHome'))
 
-// Route-based code splitting for secondary pages
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Login = lazy(() => import('./pages/auth/Login'))
@@ -21,14 +19,12 @@ const Cart = lazy(() => import('./pages/user/Cart'))
 const Wishlist = lazy(() => import('./pages/user/Wishlist'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 
-// Core Global Components
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import IntroLoader from './components/IntroLoader'
 import ScrollToTop from './components/ScrollToTop'
 
-// Preload high-traffic secondary routes during idle time to eliminate navigation delay
 if (typeof window !== 'undefined') {
   const schedulePreload = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
   schedulePreload(() => {
@@ -38,7 +34,6 @@ if (typeof window !== 'undefined') {
   });
 }
 
-// Minimalist luxury fallback
 const PageFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-black">
     <div className="flex flex-col items-center gap-3">

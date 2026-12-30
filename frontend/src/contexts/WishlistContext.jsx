@@ -13,7 +13,6 @@ export const WishlistProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([])
   const [loading, setLoading] = useState(false)
 
-  // Load wishlist from backend when auth status changes (only for regular customer accounts)
   useEffect(() => {
     if (isAuthenticated && user?.role === 'user') {
       loadWishlistFromBackend()
@@ -43,7 +42,7 @@ export const WishlistProvider = ({ children }) => {
   }
 
   const addToWishlist = async (product) => {
-    // Check if user is authenticated
+
     if (!isAuthenticated) {
       addModalNotification('Login Required', 'Please login to add items to your wishlist', 'warning')
       setTimeout(() => {
@@ -51,13 +50,12 @@ export const WishlistProvider = ({ children }) => {
       }, 1500)
       return
     }
-    
-    // Prevent admins and sellers from adding to wishlist
+
     if (user && (user.role === 'admin' || user.role === 'seller')) {
       addModalNotification('Access Denied', 'Only users can add products to wishlist. Admins and sellers cannot purchase products.', 'error')
       throw new Error('Admins and sellers cannot add products to wishlist')
     }
-    
+
     try {
       const token = localStorage.getItem('token')
       if (token && isAuthenticated) {

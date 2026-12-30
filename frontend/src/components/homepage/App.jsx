@@ -132,17 +132,15 @@ export default function App() {
     <div className="min-h-screen bg-gray-50">
       <Header />
       <CategoryNav />
-      
+
       <main>
-        {/* Banner Carousel */}
+
         <BannerCarousel />
 
-        {/* Content Container */}
         <div className="container mx-auto px-4 py-6 space-y-6">
-          {/* Deals Section */}
+
           <DealsSection title="Top Deals on Electronics" deals={deals} />
 
-          {/* Products Section */}
           <div className="bg-white rounded-sm p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-gray-800">Best of Electronics</h2>
@@ -154,10 +152,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Another Deals Section */}
           <DealsSection title="Fashion & Lifestyle" deals={deals.slice().reverse()} />
 
-          {/* Footer Banner */}
           <div className="bg-[#172337] text-white rounded-sm p-8 text-center">
             <h2 className="text-white text-2xl font-bold mb-2">Shop for Everything You Need</h2>
             <p className="text-gray-300 mb-6">
