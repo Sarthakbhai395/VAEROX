@@ -312,39 +312,75 @@ const AdminDashboard = () => {
   }
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    if (!token) {
+    const initialToken = localStorage.getItem('token')
+    if (!initialToken) {
       navigate('/login')
       return
     }
 
-    const loadData = (isSilent = false) => {
-      fetchOrders(token)
-      fetchCustomFitsCount(token)
+    let isCancelled = false
+
+    const loadData = async (isSilent = false) => {
+      const currentToken = localStorage.getItem('token')
+      if (!currentToken || isCancelled) {
+        if (!isCancelled) navigate('/login')
+        return
+      }
+
+      // Verify session before firing parallel admin requests on initial mount
+      if (!isSilent) {
+        try {
+          const authCheck = await fetch(`${import.meta.env.VITE_API_URL || (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:5000' : 'https://vaerox.onrender.com')}/api/auth/me`, {
+            headers: { Authorization: `Bearer ${currentToken}` }
+          })
+          if (authCheck.status === 401) {
+            localStorage.removeItem('token')
+            localStorage.removeItem('isAuthenticated')
+            localStorage.removeItem('user')
+            window.dispatchEvent(new Event('vaerox_auth_expired'))
+            if (!isCancelled) navigate('/login')
+            return
+          }
+        } catch {
+          // Proceed if network check is transiently unavailable
+        }
+      }
+
+      if (isCancelled || !localStorage.getItem('token')) return
+
+      fetchOrders(currentToken)
+      fetchCustomFitsCount(currentToken)
       switch (activeSection) {
         case 'products':
-          fetchProducts(token, isSilent)
+          fetchProducts(currentToken, isSilent)
           break
         case 'users':
-          fetchUsers(token, isSilent)
+          fetchUsers(currentToken, isSilent)
           break
         case 'queries':
-          fetchContactQueries(token, isSilent)
+          fetchContactQueries(currentToken, isSilent)
           break
         case 'custom-fit':
           break
         default:
-          fetchProducts(token, isSilent)
-          fetchUsers(token, isSilent)
-          fetchActivities(token, isSilent)
-          fetchContactQueries(token, isSilent)
+          fetchProducts(currentToken, isSilent)
+          fetchUsers(currentToken, isSilent)
+          fetchActivities(currentToken, isSilent)
+          fetchContactQueries(currentToken, isSilent)
           break
       }
     }
 
     loadData(false)
-    const intervalId = setInterval(() => loadData(true), 15000)
-    return () => clearInterval(intervalId)
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadData(true)
+      }
+    }, 15000)
+    return () => {
+      isCancelled = true
+      clearInterval(intervalId)
+    }
   }, [activeSection, navigate])
 
   const handleLogout = () => {

@@ -8,7 +8,7 @@ const { uploadToImageKit } = require('../utils/imagekit');
 // @access  Public
 exports.getProducts = async (req, res, next) => {
   try {
-    const products = await Product.find().populate('seller', 'name');
+    const products = await Product.find().populate('seller', 'name').lean();
 
     res.status(200).json({
       success: true,
@@ -25,7 +25,7 @@ exports.getProducts = async (req, res, next) => {
 // @access  Public
 exports.getProduct = async (req, res, next) => {
   try {
-    const product = await Product.findById(req.params.id).populate('seller', 'name');
+    const product = await Product.findById(req.params.id).populate('seller', 'name').lean();
 
     if (!product) {
       return res.status(404).json({

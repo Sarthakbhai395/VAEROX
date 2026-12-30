@@ -20,17 +20,26 @@ const getApiBaseUrl = () => {
 const rawBaseUrl = getApiBaseUrl();
 const API_BASE_URL = rawBaseUrl.replace(/\/api\/?$/, '').replace(/\/$/, '');
 
-// Simple in-memory cache
+// Simple in-memory cache and in-flight GET request deduplication
 const apiCache = new Map()
+const inFlightGetRequests = new Map()
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 
 import { getSecurityHeaders } from '../utils/security';
 
 // Helper function to make API requests
 const apiRequest = async (url, options = {}) => {
+  const method = (options.method || 'GET').toUpperCase();
+  const cacheKey = `${method}:${url}`;
+
+  // Deduplicate concurrent identical GET requests (e.g. StrictMode double-mounts)
+  if (method === 'GET' && !options.signal && inFlightGetRequests.has(cacheKey)) {
+    return inFlightGetRequests.get(cacheKey);
+  }
+
+  const executeRequest = async () => {
   try {
     // Bypassing cache for mutations, user-scoped endpoints, admin requests, or when explicitly requested
-    const method = (options.method || 'GET').toUpperCase();
     const isUserScoped =
       url.includes('/admin') ||
       url.includes('/activities') ||
@@ -42,7 +51,6 @@ const apiRequest = async (url, options = {}) => {
     const bypassCache = options.bypassCache || isUserScoped || method !== 'GET';
 
     // Check if we have a cached response
-    const cacheKey = `${method}:${url}`
     const cached = apiCache.get(cacheKey)
 
     // If we have a valid cached response, return it
@@ -79,12 +87,15 @@ const apiRequest = async (url, options = {}) => {
 
     // Centralized 401 Unauthorized handling for protected endpoints
     if (response.status === 401 && !url.includes('/auth/login') && !url.includes('/auth/register') && !url.includes('/auth/forgotpassword')) {
-      console.warn(`Protected API request ${url} returned 401 Unauthorized. Clearing expired auth token.`);
+      const hadToken = Boolean(localStorage.getItem('token'));
       localStorage.removeItem('token');
       localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('user');
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('vaerox_auth_expired'));
+      if (hadToken) {
+        console.warn(`Protected API request ${url} returned 401 Unauthorized. Clearing expired auth token.`);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('vaerox_auth_expired'));
+        }
       }
     }
 
@@ -134,6 +145,17 @@ const apiRequest = async (url, options = {}) => {
     console.error(`API request failed for ${url}:`, error);
     return { success: false, error: 'Network error. Please check your connection and try again.', message: error.message || 'Network error' }
   }
+  };
+
+  if (method === 'GET' && !options.signal) {
+    const promise = executeRequest().finally(() => {
+      inFlightGetRequests.delete(cacheKey);
+    });
+    inFlightGetRequests.set(cacheKey, promise);
+    return promise;
+  }
+
+  return executeRequest();
 }
 
 // Clear cache for a specific URL

@@ -19,13 +19,7 @@ const Contact = () => {
   const [submitSuccess, setSubmitSuccess] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
-  // Redirect guest users to login page
-  useEffect(() => {
-    if (!isAuthenticated) {
-      const from = location.state?.from?.pathname || location.pathname
-      navigate('/login', { state: { from, message: 'Please login first to contact us' } })
-    }
-  }, [isAuthenticated, navigate, location])
+  // Keep guest users able to view concierge contact details; require login only when submitting
 
   const handleChange = (e) => {
     setFormData({
@@ -36,6 +30,10 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location.pathname, message: 'Please login first to send a message' } })
+      return
+    }
     setIsSubmitting(true)
     setSubmitError('')
     setSubmitSuccess(false)

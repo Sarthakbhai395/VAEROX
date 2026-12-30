@@ -4,14 +4,30 @@ import { useAuth } from '../contexts/AuthContext'
 import { useCart } from '../contexts/CartContext'
 import { useWishlist } from '../contexts/WishlistContext'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, Shield, User, LogIn, Search, X } from 'lucide-react'
+import { Menu, Shield, User, LogIn, Search, X, Scissors, Award, Compass, ChevronRight } from 'lucide-react'
 import Logo from './Logo'
 import { getSiteAssets } from '../utils/siteAssets'
+
+const DRAWER_PERSONAS = [
+  { key: 'CEO', label: 'CEO', tagline: 'Commanding double-breasted & sharp lapel silhouettes' },
+  { key: 'LAWYER', label: 'Lawyer', tagline: 'Authoritative courtroom tailoring in slate & obsidian' },
+  { key: 'DOCTOR', label: 'Doctor', tagline: 'Crisp minimalist drape engineered for all-day poise' },
+  { key: 'ARTIST', label: 'Artist', tagline: 'Avant-garde textures with expressive bespoke cuts' },
+]
+
+const DRAWER_CRAFT_TIPS = [
+  { title: '6-Point Bespoke Fit', detail: 'Chest, shoulder, waist, thigh, torso & hips tailored to 0.5 in precision.' },
+  { title: 'Italian Loro Piana Wool', detail: 'Breathable super-150s worsted wool spun for year-round structure.' },
+  { title: 'Garment Preservation', detail: 'Rest tailored coats on cedar hangers 24h between wears to keep drape.' },
+]
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
+  const [atelierTab, setAtelierTab] = useState('bespoke')
+  const [selectedPersona, setSelectedPersona] = useState('CEO')
+  const [craftTipIdx, setCraftTipIdx] = useState(0)
   const [cartAnimation, setCartAnimation] = useState(false)
   const [wishlistAnimation, setWishlistAnimation] = useState(false)
   const [formattedDate, setFormattedDate] = useState('')
@@ -459,6 +475,156 @@ const Navbar = () => {
                     </Link>
                   </>
                 )}
+
+                {/* Interactive Atelier Explorer Banner below Bag */}
+                <div className="mt-3 rounded-2xl bg-gradient-to-br from-[#14120D] via-[#0D0C0A] to-[#080808] border border-[#C9A84C]/35 p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#26241E]">
+                    <div className="flex items-center gap-1.5">
+                      <Compass className="w-3.5 h-3.5 text-[#C9A84C]" />
+                      <span className="text-[10px] font-extrabold tracking-[0.2em] uppercase text-[#FFF5D6]">
+                        Atelier Studio
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#C9A84C]/90">
+                      Interactive
+                    </span>
+                  </div>
+
+                  {/* Interactive Mode Tabs */}
+                  <div className="grid grid-cols-3 gap-1 mt-2.5 bg-black/70 p-1 rounded-xl border border-[#26241E]">
+                    {[
+                      { id: 'bespoke', label: 'Bespoke' },
+                      { id: 'persona', label: 'Personas' },
+                      { id: 'craft', label: 'Craft' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setAtelierTab(tab.id)}
+                        className={`py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                          atelierTab === tab.id
+                            ? 'bg-[#C9A84C] text-black shadow-sm'
+                            : 'text-[#A39E93] hover:text-[#FFF5D6]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    {atelierTab === 'bespoke' && (
+                      <motion.div
+                        key="drawer-bespoke"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="mt-2.5 space-y-2.5"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <div className="w-8 h-8 rounded-xl bg-[#C9A84C]/15 border border-[#C9A84C]/40 flex items-center justify-center shrink-0">
+                            <Scissors className="w-4 h-4 text-[#C9A84C]" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-[#FFF5D6] leading-snug">
+                              Tailored to Your Exact Fit
+                            </p>
+                            <p className="text-[10px] text-[#A39E93] leading-relaxed mt-0.5">
+                              Enter 6 body measurements on any garment for bespoke couture crafting.
+                            </p>
+                          </div>
+                        </div>
+                        <Link
+                          to="/products?tier=premium"
+                          onClick={() => setIsMenuOpen(false)}
+                          className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-[#C9A84C]/15 hover:bg-[#C9A84C] text-[#C9A84C] hover:text-black border border-[#C9A84C]/40 text-[10px] font-extrabold uppercase tracking-widest transition-all"
+                        >
+                          <span>Explore Luxury Tier</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </motion.div>
+                    )}
+
+                    {atelierTab === 'persona' && (
+                      <motion.div
+                        key="drawer-persona"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="mt-2.5 space-y-2"
+                      >
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {DRAWER_PERSONAS.map((p) => (
+                            <button
+                              key={p.key}
+                              type="button"
+                              onClick={() => setSelectedPersona(p.key)}
+                              className={`py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase tracking-wider border transition-all cursor-pointer ${
+                                selectedPersona === p.key
+                                  ? 'bg-[#C9A84C]/20 text-[#FFF5D6] border-[#C9A84C]'
+                                  : 'bg-[#121212] text-[#A39E93] border-[#26241E] hover:text-white'
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="text-[10px] text-[#E8E0CC]/80 leading-relaxed min-h-[28px]">
+                          {DRAWER_PERSONAS.find((p) => p.key === selectedPersona)?.tagline}
+                        </p>
+                        <Link
+                          to={`/products?role=${encodeURIComponent(selectedPersona)}`}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-[#C9A84C]/15 hover:bg-[#C9A84C] text-[#C9A84C] hover:text-black border border-[#C9A84C]/40 text-[10px] font-extrabold uppercase tracking-widest transition-all"
+                        >
+                          <span>Shop {selectedPersona} Edit</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </motion.div>
+                    )}
+
+                    {atelierTab === 'craft' && (
+                      <motion.div
+                        key="drawer-craft"
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="mt-2.5 space-y-2"
+                      >
+                        <div className="flex items-start gap-2">
+                          <Award className="w-4 h-4 text-[#C9A84C] shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold text-[#FFF5D6]">
+                              {DRAWER_CRAFT_TIPS[craftTipIdx].title}
+                            </p>
+                            <p className="text-[10px] text-[#A39E93] leading-relaxed mt-0.5">
+                              {DRAWER_CRAFT_TIPS[craftTipIdx].detail}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCraftTipIdx((prev) => (prev + 1) % DRAWER_CRAFT_TIPS.length)}
+                            className="flex-1 py-1.5 px-2.5 rounded-xl bg-[#141414] hover:bg-[#1E1C17] border border-[#26241E] text-[10px] font-bold uppercase tracking-wider text-[#E8E0CC] transition-colors cursor-pointer"
+                          >
+                            Next Tip ({craftTipIdx + 1}/{DRAWER_CRAFT_TIPS.length})
+                          </button>
+                          <Link
+                            to="/about"
+                            onClick={() => setIsMenuOpen(false)}
+                            className="py-1.5 px-3 rounded-xl bg-[#C9A84C]/15 hover:bg-[#C9A84C] text-[#C9A84C] hover:text-black border border-[#C9A84C]/40 text-[10px] font-extrabold uppercase tracking-wider transition-all"
+                          >
+                            Heritage
+                          </Link>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               </div>
 
               {/* 3. BOTTOM ROLE-SPECIFIC BUTTONS & PROMINENT RED LOGOUT BUTTON */}

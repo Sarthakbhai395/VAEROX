@@ -3,29 +3,56 @@ import { safeStorage, sanitizeObject, resetRateLimit } from '../utils/security'
 
 const AuthContext = createContext()
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+const isJwtExpired = (token) => {
+  if (!token || typeof token !== 'string') return true
+  const parts = token.split('.')
+  if (parts.length !== 3) return true
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64))
+    if (payload.exp && payload.exp * 1000 <= Date.now()) {
+      return true
+    }
+    return false
+  } catch {
+    return true
+  }
+}
 
-  // Load auth state from localStorage safely on initial load
-  useEffect(() => {
+const getInitialAuthState = () => {
+  try {
     const savedUser = safeStorage.getItem('user')
     const savedAuthState = localStorage.getItem('isAuthenticated')
     const savedToken = localStorage.getItem('token')
-    
-    if (savedUser && savedAuthState === 'true' && savedToken) {
-      try {
-        const cleanUser = sanitizeObject(savedUser)
-        setUser(cleanUser)
-        setIsAuthenticated(true)
-      } catch (e) {
-        console.error('Error parsing saved user data:', e)
-        safeStorage.removeItem('user')
-        localStorage.removeItem('isAuthenticated')
-        localStorage.removeItem('token')
+
+    if (savedUser && savedAuthState === 'true' && savedToken && !isJwtExpired(savedToken)) {
+      return {
+        user: sanitizeObject(savedUser),
+        isAuthenticated: true,
       }
     }
 
+    if (savedToken || savedUser || savedAuthState) {
+      safeStorage.removeItem('user')
+      localStorage.removeItem('isAuthenticated')
+      localStorage.removeItem('token')
+    }
+  } catch (e) {
+    console.error('Error parsing saved user data:', e)
+    safeStorage.removeItem('user')
+    localStorage.removeItem('isAuthenticated')
+    localStorage.removeItem('token')
+  }
+  return { user: null, isAuthenticated: false }
+}
+
+export const AuthProvider = ({ children }) => {
+  const initialAuth = getInitialAuthState()
+  const [user, setUser] = useState(initialAuth.user)
+  const [isAuthenticated, setIsAuthenticated] = useState(initialAuth.isAuthenticated)
+
+  // Listen for centralized 401 token expiration events
+  useEffect(() => {
     const handleAuthExpired = () => {
       setUser(null)
       setIsAuthenticated(false)

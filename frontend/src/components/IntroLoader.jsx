@@ -2,159 +2,213 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogoEmblem } from './Logo';
 
-// Fashion & Haute Couture montage images for Marvel-style page flip sequence (optimized webp payloads)
 const MARVEL_PAGES = [
-  'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=400&q=70',
-  'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=70',
-  'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=400&q=70',
-  'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=400&q=70',
-  'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=400&q=70',
-  'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=70',
+  {
+    src: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=640&q=75',
+    caption: 'BESPOKE TAILORING',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=640&q=75',
+    caption: 'HAUTE COUTURE',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=640&q=75',
+    caption: 'ITALIAN WOOLS',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=640&q=75',
+    caption: 'EXECUTIVE SILHOUETTE',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=640&q=75',
+    caption: 'ATELIER PRECISION',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=640&q=75',
+    caption: 'SIGNATURE EDITION',
+  },
 ];
 
+const INTRO_DURATION_MS = 5000;
+const FLIP_INTERVAL_MS = 420;
+
 const IntroLoader = ({ onComplete }) => {
-  const [isVisible, setIsVisible] = useState(() => {
-    try {
-      return !sessionStorage.getItem('vaerox_intro_seen');
-    } catch {
-      return false;
-    }
-  });
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
+  // Always show on every page load / refresh
+  const [isVisible, setIsVisible] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    // Preload all montage images immediately so flips never stall on network
+    MARVEL_PAGES.forEach((page) => {
+      const img = new Image();
+      img.src = page.src;
+    });
+  }, []);
 
   useEffect(() => {
     if (!isVisible) return;
 
-    // Fast flipping Marvel-style comic montage interval
-    const flipInterval = setInterval(() => {
-      setCurrentPageIndex((prev) => (prev + 1) % MARVEL_PAGES.length);
-    }, 110);
+    const flipTimer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % MARVEL_PAGES.length);
+    }, FLIP_INTERVAL_MS);
 
-    // Complete animation cleanly in 1.8 seconds and persist session flag
-    const timer = setTimeout(() => {
+    const completeTimer = setTimeout(() => {
       setIsVisible(false);
-      try {
-        sessionStorage.setItem('vaerox_intro_seen', 'true');
-      } catch {}
       if (onComplete) onComplete();
-    }, 1800);
+    }, INTRO_DURATION_MS);
 
     return () => {
-      clearInterval(flipInterval);
-      clearTimeout(timer);
+      clearInterval(flipTimer);
+      clearTimeout(completeTimer);
     };
   }, [isVisible, onComplete]);
 
   const handleSkip = () => {
     setIsVisible(false);
-    try {
-      sessionStorage.setItem('vaerox_intro_seen', 'true');
-    } catch {}
     if (onComplete) onComplete();
   };
 
-  if (!isVisible) return null;
-
   return (
     <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 1 }}
-        exit={{
-          opacity: 0,
-          scale: 1.15,
-          filter: 'blur(16px)',
-          transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
-        }}
-        className="fixed inset-0 z-[99999] flex items-center justify-center bg-black overflow-hidden select-none"
-      >
-        {/* Skip Button */}
-        <button
-          onClick={handleSkip}
-          className="absolute top-6 right-6 z-[100000] px-4 py-1.5 rounded-full border border-[#C9A84C]/40 text-[#E8E0CC] hover:text-white hover:border-[#C9A84C] bg-black/70 backdrop-blur-md text-[10px] tracking-[0.25em] uppercase transition-all duration-300 hover:scale-105 cursor-pointer"
+      {isVisible && (
+        <motion.div
+          key="vaerox-marvel-intro"
+          initial={{ opacity: 1 }}
+          exit={{
+            opacity: 0,
+            scale: 1.04,
+            transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+          }}
+          style={{ willChange: 'opacity, transform' }}
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black overflow-hidden select-none"
         >
-          Skip Intro ✕
-        </button>
-
-        {/* Ambient Radial Spotlight & Gold Energy Rays */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(201,168,76,0.25)_0%,_rgba(0,0,0,0.95)_70%,_#000000_100%)] pointer-events-none" />
-
-        {/* Background Marvel Fast-Flipping Image Montage Grid */}
-        <div className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none overflow-hidden">
-          <motion.div
-            animate={{ scale: [1, 1.3, 1], rotate: [0, 5, -5, 0] }}
-            transition={{ duration: 3.6, ease: 'easeInOut' }}
-            className="relative w-full h-full flex items-center justify-center"
+          {/* Skip Intro Button */}
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="absolute top-6 right-6 z-[100000] px-4 py-1.5 rounded-full border border-[#C9A84C]/50 text-[#E8E0CC] hover:text-white hover:border-[#C9A84C] bg-black/75 text-[10px] tracking-[0.25em] uppercase transition-colors duration-200 cursor-pointer"
           >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={currentPageIndex}
-                src={MARVEL_PAGES[currentPageIndex]}
-                alt="Marvel Studio Flip"
-                initial={{ opacity: 0.3, scale: 0.9, rotateY: 90 }}
-                animate={{ opacity: 0.8, scale: 1.05, rotateY: 0 }}
-                exit={{ opacity: 0.2, scale: 1.2, rotateY: -90 }}
-                transition={{ duration: 0.1 }}
-                className="w-[85vw] max-w-4xl h-[65vh] object-cover rounded-3xl border border-[#C9A84C]/40 shadow-[0_0_80px_rgba(201,168,76,0.4)] filter contrast-125 brightness-90 mix-blend-screen"
-              />
-            </AnimatePresence>
-          </motion.div>
-        </div>
+            Skip Intro ✕
+          </button>
 
-        {/* Cinematic Scanlines & Speed Line Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black/80 pointer-events-none" />
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.3)_3px,rgba(0,0,0,0.3)_4px)] pointer-events-none" />
+          {/* Ambient Luxury Spotlight */}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(201,168,76,0.22)_0%,_rgba(15,12,8,0.92)_55%,_#000000_100%)] pointer-events-none" />
 
-        {/* Single Epic Marvel Studio Reveal Content */}
-        <div className="relative z-20 flex flex-col items-center text-center px-4 max-w-4xl">
-          {/* Logo Emblem Pulsing & Zooming */}
-          <motion.div
-            initial={{ scale: 0, rotate: -180, opacity: 0 }}
-            animate={{ scale: [0, 1.2, 1], rotate: 0, opacity: 1 }}
-            transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative mb-4"
+          {/* 3D Marvel-Style Paper Flip Deck */}
+          <div
+            className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
+            style={{ perspective: '1400px' }}
           >
+            <div className="relative w-[88vw] max-w-3xl h-[58vh] sm:h-[64vh]" style={{ transformStyle: 'preserve-3d' }}>
+              {MARVEL_PAGES.map((page, idx) => {
+                const offset = (idx - activeIndex + MARVEL_PAGES.length) % MARVEL_PAGES.length;
+                const isCurrent = offset === 0;
+                const isJustFlipped = offset === MARVEL_PAGES.length - 1;
+                const isNext = offset === 1;
+
+                // Only animate the front-most 3 cards for 60fps performance
+                if (!isCurrent && !isJustFlipped && !isNext) return null;
+
+                return (
+                  <motion.div
+                    key={page.src}
+                    initial={false}
+                    animate={{
+                      rotateY: isJustFlipped ? -115 : isCurrent ? 0 : 12,
+                      scale: isCurrent ? 1 : isJustFlipped ? 1.06 : 0.94,
+                      opacity: isCurrent ? 0.42 : isJustFlipped ? 0 : 0.18,
+                      x: isJustFlipped ? '-18%' : isCurrent ? '0%' : '4%',
+                      zIndex: isCurrent ? 30 : isJustFlipped ? 40 : 10,
+                    }}
+                    transition={{
+                      duration: 0.42,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    style={{
+                      transformOrigin: 'left center',
+                      backfaceVisibility: 'hidden',
+                      willChange: 'transform, opacity',
+                    }}
+                    className="absolute inset-0 rounded-3xl overflow-hidden border border-[#C9A84C]/45 shadow-[0_25px_70px_rgba(0,0,0,0.9)] bg-[#0A0A0A]"
+                  >
+                    <img
+                      src={page.src}
+                      alt={page.caption}
+                      className="w-full h-full object-cover object-center contrast-125 brightness-75"
+                    />
+                    {/* Paper Page Highlight & Vignette */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-transparent to-black/75" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/70" />
+                    <span className="absolute bottom-5 left-6 text-[10px] font-bold tracking-[0.35em] text-[#C9A84C]/80 uppercase font-sans">
+                      {page.caption}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Cinematic Horizontal Vignette */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/20 to-black/90 pointer-events-none" />
+
+          {/* Center Brand Reveal */}
+          <div className="relative z-50 flex flex-col items-center text-center px-4 max-w-4xl">
             <motion.div
-              animate={{ scale: [1, 1.2, 1], opacity: [0.4, 0.8, 0.4] }}
-              transition={{ duration: 1.8, repeat: Infinity }}
-              className="absolute -inset-6 rounded-full bg-gradient-to-tr from-[#C9A84C] via-[#FFF5D6] to-[#8A6C1B] opacity-60 blur-2xl"
+              initial={{ scale: 0.65, opacity: 0, rotate: -12 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              className="relative mb-4"
+            >
+              <LogoEmblem className="w-24 h-24 md:w-32 md:h-32 drop-shadow-[0_0_32px_rgba(201,168,76,0.75)] relative z-10" />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.95, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#E8E0CC] tracking-[0.3em] uppercase drop-shadow-[0_8px_30px_rgba(0,0,0,0.9)]"
+            >
+              VAEROX
+            </motion.div>
+
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.85, delay: 1.0, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              className="w-56 sm:w-80 h-[2px] bg-gradient-to-r from-transparent via-[#C9A84C] to-transparent my-4 origin-center"
             />
-            <LogoEmblem className="w-24 h-24 md:w-32 md:h-32 drop-shadow-[0_0_40px_rgba(201,168,76,0.9)] relative z-10" />
-          </motion.div>
 
-          {/* Marvel Style Letter by Letter / Block Zoom Title */}
-          <motion.div
-            initial={{ opacity: 0, scale: 2.2, letterSpacing: '1em' }}
-            animate={{ opacity: 1, scale: 1, letterSpacing: '0.35em' }}
-            transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-extrabold font-serif text-transparent bg-clip-text bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#E8E0CC] tracking-[0.35em] uppercase drop-shadow-[0_0_60px_rgba(201,168,76,0.8)]"
-          >
-            VAEROX
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.3, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform, opacity' }}
+              className="flex flex-col items-center gap-2"
+            >
+              <span className="text-xs sm:text-sm md:text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#FFF5D6] to-[#C9A84C] tracking-[0.26em] uppercase leading-relaxed text-center font-sans">
+                WHERE UNTAMED ELEGANCE MEETS FEARLESS AMBITION
+              </span>
+              <span className="text-[10px] sm:text-xs text-[#E8E0CC]/85 tracking-[0.38em] uppercase font-serif font-light mt-1">
+                HAUTE COUTURE • BESPOKE ATELIER
+              </span>
+            </motion.div>
 
-          {/* Golden Shimmer Laser Line */}
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: '20rem', opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.9, ease: 'easeInOut' }}
-            className="h-[2px] bg-gradient-to-r from-transparent via-[#C9A84C] to-transparent my-4"
-          />
-
-          {/* Cinematic Tagline Reveal */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.1 }}
-            className="flex flex-col items-center gap-2"
-          >
-            <span className="text-xs sm:text-sm md:text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#C9A84C] via-[#FFF5D6] to-[#C9A84C] tracking-[0.3em] uppercase leading-relaxed text-center font-sans">
-              WHERE UNTAMED ELEGANCE MEETS FEARLESS AMBITION
-            </span>
-            <span className="text-[10px] sm:text-xs text-[#E8E0CC]/80 tracking-[0.4em] uppercase font-serif font-light mt-1">
-              HAUTE COUTURE • BESPOKE ATELIER
-            </span>
-          </motion.div>
-        </div>
-      </motion.div>
+            {/* Smooth 5s Progress Bar */}
+            <div className="mt-7 w-44 sm:w-56 h-[2px] bg-[#26241E] rounded-full overflow-hidden">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: INTRO_DURATION_MS / 1000, ease: 'linear' }}
+                style={{ transformOrigin: 'left center', willChange: 'transform' }}
+                className="h-full bg-gradient-to-r from-[#9B782B] via-[#FFF5D6] to-[#C9A84C]"
+              />
+            </div>
+          </div>
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 };
