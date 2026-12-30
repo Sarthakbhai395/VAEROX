@@ -136,7 +136,7 @@ export const HeroBannerManager = () => {
 
       {errorMsg && (
         <div className="mb-4 p-3 bg-rose-950/40 border border-rose-500/40 text-rose-300 rounded-xl text-xs flex items-center gap-2">
-          <span>⚠️ {errorMsg}</span>
+          <span>{errorMsg}</span>
         </div>
       )}
 

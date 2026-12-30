@@ -82,7 +82,7 @@ const Contact = () => {
         >
           <div className="inline-block mb-4">
             <div className="bg-[#C9A84C]/10 border border-[#C9A84C]/40 text-[#C9A84C] px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest">
-              💬 VÆROX Concierge Support
+              VÆROX Concierge Support
             </div>
           </div>
           

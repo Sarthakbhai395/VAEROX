@@ -532,7 +532,7 @@ const UserDashboard = () => {
                             <p className="text-[#A39E93] text-[11px] font-mono">{order.user?.email || user?.email}</p>
                             <p className="text-[#A39E93] text-[11px]">Phone: {order.user?.phone || '+91 98785 43210'}</p>
                             <div className="mt-2 text-[#E8E0CC] bg-[#121212] p-2.5 rounded-lg border border-[#222] font-serif leading-relaxed text-[11px]">
-                              📍 <strong>Destination Address:</strong><br/>
+                              <strong>Destination Address:</strong><br/>
                               {formattedDeliveryAddress}
                             </div>
                           </div>
@@ -643,7 +643,7 @@ const UserDashboard = () => {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-[#888] uppercase">Payment Status:</span>
-                            <span className="font-bold text-[#4ADE80]">✔ PAID (Online)</span>
+                            <span className="font-bold text-[#4ADE80]">PAID (Online)</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-[#888] uppercase">Date & Time:</span>
@@ -658,10 +658,10 @@ const UserDashboard = () => {
                           <p className="text-[#A39E93]">{selectedInvoiceOrder.user?.email || user?.email}</p>
                           <p className="text-[#A39E93]">Phone: {selectedInvoiceOrder.user?.phone || '+91 98785 43210'}</p>
                           <p className="text-[#FFF5D6] mt-2 bg-[#0A0A0A] p-3 rounded-lg border border-[#222]">
-                            📍 Baad Post - Kakua gwalior road agra, Agra, Uttar Pradesh - 282009
+                            Baad Post - Kakua gwalior road agra, Agra, Uttar Pradesh - 282009
                           </p>
                           <p className="text-[#D4B559] text-[11px] pt-1">
-                            🚚 Delivery Timeline: Order will be placed within 10-12 days.
+                            Delivery Timeline: Order will be placed within 10-12 days.
                           </p>
                         </div>
 

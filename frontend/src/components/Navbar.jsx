@@ -362,7 +362,7 @@ const Navbar = () => {
                   <div className="flex justify-between items-center">
                     <span className="px-3 py-1 rounded-full text-[9px] font-extrabold tracking-[0.22em] text-[#C9A84C] bg-black/85 border border-[#C9A84C]/50 uppercase shadow-lg font-sans flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C9A84C] animate-ping" />
-                      📅 {formattedDate || 'ATELIER 2026'}
+                      {formattedDate || 'ATELIER 2026'}
                     </span>
                     <button
                       onClick={() => setIsMenuOpen(false)}
@@ -448,7 +448,6 @@ const Navbar = () => {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <span>Wishlist ({wishlistItems.length})</span>
-                      <span className="text-[#C9A84C]">♥</span>
                     </Link>
 
                     <Link
@@ -457,7 +456,6 @@ const Navbar = () => {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <span>Bag ({getCartCount()})</span>
-                      <span className="text-[#C9A84C]">🛍️</span>
                     </Link>
                   </>
                 )}
@@ -472,7 +470,7 @@ const Navbar = () => {
                       className="block text-center w-full py-2.5 bg-[#C9A84C]/15 border border-[#C9A84C]/50 text-[#C9A84C] font-extrabold text-xs tracking-[0.18em] uppercase rounded-xl hover:bg-[#C9A84C] hover:text-black transition-all shadow-md"
                       onClick={() => setIsMenuOpen(false)}
                     >
-                      {user?.role === 'admin' ? '🛡️ Admin Panel' : '👤 User Dashboard'}
+                      {user?.role === 'admin' ? 'Admin Panel' : 'User Dashboard'}
                     </Link>
                     <button
                       onClick={handleLogout}

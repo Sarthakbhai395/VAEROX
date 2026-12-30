@@ -707,19 +707,6 @@ const Products = () => {
                                 }`}
                             >
                               <div className="flex items-center gap-2">
-                                <span className="text-sm">
-                                  {role === 'CEO' && '👑'}
-                                  {role === 'LAWYER' && '⚖️'}
-                                  {role === 'DOCTOR' && '🩺'}
-                                  {role === 'C.A' && '📊'}
-                                  {role === 'MANAGER' && '💼'}
-                                  {role === 'TEACHER' && '🎓'}
-                                  {role === 'ARTIST' && '🎨'}
-                                  {role === 'OWNER' && '🏛️'}
-                                  {role === 'ENTREPRENEUR' && '🚀'}
-                                  {role === 'CUSTOM ATELIER' && '👔'}
-                                  {role === 'ALL' && '👔'}
-                                </span>
                                 <span>{role === 'ALL' ? 'ALL LOOK-ALIKE OUTFITS' : `${role} OUTFIT`}</span>
                               </div>
                               {isSelected && (

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ShieldAlert, CheckCircle2, XCircle, Ruler, Sparkles, Award } from 'lucide-react'
+import { ShieldAlert, CheckCircle2, XCircle, Ruler, Award } from 'lucide-react'
 
 const MEASUREMENT_LABELS = [
   { key: 'chest', label: 'Chest / Bust' },
@@ -104,7 +104,7 @@ const CustomFitConfirmModal = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-[0.22em] font-serif flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" />
+                      <Award className="w-3 h-3" />
                       VÆROX BESPOKE ATELIER
                     </span>
                   </div>

@@ -7,7 +7,6 @@ import {
   Headphones,
   ShieldCheck,
   CreditCard,
-  Sparkles,
   Scissors,
   Crown,
   Award,
@@ -196,7 +195,7 @@ const NewHome = () => {
                     <span>100% Bespoke fit</span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-[#C9A84C]/35 text-xs font-medium text-[#FFF5D6] backdrop-blur-sm">
-                    <Sparkles className="w-3.5 h-3.5 text-[#C9A84C]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#C9A84C]" />
                     <span>80+ Hours hand stitching</span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-[#C9A84C]/35 text-xs font-medium text-[#FFF5D6] backdrop-blur-sm">
@@ -222,7 +221,7 @@ const NewHome = () => {
                       : 'bg-gradient-to-r from-[#FFF5D6] via-[#C9A84C] to-[#9B782B] text-black hover:shadow-[0_0_35px_rgba(201,168,76,0.65)]'
                   }`}
                 >
-                  <Sparkles className={`w-4 h-4 transition-transform duration-300 ${isBespokeSliderOpen ? 'text-[#C9A84C] rotate-180' : 'text-black'}`} />
+                  <Scissors className={`w-4 h-4 transition-transform duration-300 ${isBespokeSliderOpen ? 'text-[#C9A84C]' : 'text-black'}`} />
                   <span>{isBespokeSliderOpen ? 'Close atelier studio' : 'Book bespoke fitting'}</span>
                   <ArrowRight
                     className={`w-4 h-4 transition-transform duration-300 ${
@@ -300,7 +299,6 @@ const NewHome = () => {
                     </div>
 
                     <div className="hidden sm:inline-flex items-center gap-2 text-xs text-[#C9A84C] font-semibold">
-                      <Sparkles className="w-3.5 h-3.5 text-[#C9A84C] animate-pulse" />
                       <span>
                         {bespokeStep === 'main' && 'Step 1: Explore bespoke suite'}
                         {bespokeStep === 'gender' && 'Step 2: Select gender collection'}
